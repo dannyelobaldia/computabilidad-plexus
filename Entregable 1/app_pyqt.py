@@ -4,7 +4,7 @@ import sys
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from PyQt5.QtCore import Qt, QUrl
 from PyQt5.QtGui import QDesktopServices
-from PyQt5.QtWidgets import QApplication, QGridLayout, QMainWindow, QPushButton, QVBoxLayout, QWidget, QHBoxLayout, QMessageBox, QStackedWidget, QLayout, QLabel, QTextBrowser
+from PyQt5.QtWidgets import QApplication, QGridLayout, QMainWindow, QPushButton, QVBoxLayout, QWidget, QMessageBox, QStackedWidget, QLabel, QTextBrowser
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -123,12 +123,12 @@ class MainWindow(QMainWindow):
 
         # Button to load the bar chart on the canvas
         option2_button = QPushButton("Cargar datos al canvas")
-        option2_button.clicked.connect(self.plot_data2)
+        option2_button.clicked.connect(self.plot_data1)
         option2_layout.addWidget(option2_button)
 
         # Button to clear the canvas
         option2_button2 = QPushButton("Limpiar canvas")
-        option2_button2.clicked.connect(self.unplot_data2)
+        option2_button2.clicked.connect(self.unplot_data1)
         option2_layout.addWidget(option2_button2)
 
         # Return to the main screen
@@ -152,7 +152,7 @@ class MainWindow(QMainWindow):
         self.figure.tight_layout()
         self.canvas.draw()
     
-    def plot_data2(self):
+    def plot_data1(self):
         self.ax.clear()
 
         # Data Sylveon
@@ -171,7 +171,7 @@ class MainWindow(QMainWindow):
         # Refresh the plot
         self.canvas.draw()
 
-    def unplot_data2(self):
+    def unplot_data1(self):
         self.ax.clear()
         self.initialize_plot()
         self.canvas.draw()
