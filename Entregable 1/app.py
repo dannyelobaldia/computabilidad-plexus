@@ -1,83 +1,189 @@
-import tkinter as tk
-from tkinter import messagebox
-from PIL import Image, ImageTk
-import matplotlib
-import os
-matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import os
+import sys
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from PyQt5.QtCore import Qt, QUrl
+from PyQt5.QtGui import QDesktopServices
+from PyQt5.QtWidgets import QApplication, QGridLayout, QMainWindow, QPushButton, QVBoxLayout, QWidget, QMessageBox, QStackedWidget, QLabel, QTextBrowser
 
-def generate_bar_chart():
-  stats = ['HP', 'Attack', 'Defense', 'Sp. Attack', 'Sp. Defense', 'Speed']
-  baseStats = [95, 65, 65, 110, 130, 60] 
-  colors = ['#FF9999', '#FFCC99', '#99CCFF', '#FFCCFF', '#99FF99', '#CC99FF']
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
 
-  # Create the plot
-  plt.figure(figsize=(10, 6))  # resize
-  plt.barh(stats, baseStats, color=colors)
-  plt.xlabel('Base Stat Value')
-  plt.ylabel('Stat Category')
-  plt.title('Sylveon Base Stats')
-  plt.xlim(0, 150)  # Adjust the x limit
-  plt.tight_layout()  # Adjust layout
+        self.setWindowTitle("Aplicacion")
+        self.setGeometry(100, 100, 800, 600)
 
-  # Save image file
-  image_path = 'bar_chart.png'
-  plt.savefig(image_path, bbox_inches='tight')
-  plt.close()
+        # Widget principal
+        self.central_widget = QWidget()
+        self.setCentralWidget(self.central_widget)
+        self.main_layout = QVBoxLayout(self.central_widget)
 
-  # Display the plot
-  img = Image.open(image_path)
-  img = img.resize((800, 400), Image.ANTIALIAS)  # Resize to window
-  img = ImageTk.PhotoImage(img)
+        # Stack widget para manejar diferentes paginas
+        self.stacked_widget = QStackedWidget()
+        self.main_layout.addWidget(self.stacked_widget)
 
-  chart_window = tk.Toplevel(root)
-  chart_window.title("Bar Chart")
-  label = tk.Label(chart_window, image=img)
-  label.image = img  # Keep a reference
-  label.pack()
+        # Pagina principal
+        self.main_page = QWidget()
+        self.stacked_widget.addWidget(self.main_page)
+        self.create_main_page()
 
-  # Delete the image file
-  os.remove(image_path)
+        # Otras paginas / pantallas
+        self.create_layouts()
 
-# Function for Button 1
-def button1_action():
-  messagebox.showinfo("Funcionalidad 1", "Aca habría algo!")
+        # Conectar anchorClicked signal
+        if hasattr(self, 'test_text'):
+            self.test_text.anchorClicked.connect(self.open_link)
 
-# Function for Button 2
-def button2_action():
-  messagebox.showinfo("Funcionalidad 2", "Aca habría otra cosa!")
+    def create_main_page(self):
+        layout = QGridLayout(self.main_page)
+        layout.setContentsMargins(0, 30, 0, 30)
+        
+        # Crea los botones para cada opcion en el stack de widgets
+        # Layout 1
+        self.button1 = QPushButton("Opcion 1")
+        self.button1.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(1))
+        self.button1.setMaximumSize(300, 25)
+        layout.addWidget(self.button1)
 
-# Function for Button 3
-def button3_action():
-  messagebox.showinfo("Funcionalidad 3", "Y acá algo más!")
+        # Layout 2
+        self.button2 = QPushButton("Opcion 2")
+        self.button2.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(2))
+        self.button2.setMaximumSize(300, 25)
+        layout.addWidget(self.button2)
+        
+        # Layout 3 Solo muestra directamente un mensaje en una nueva pestaña
+        self.button3 = QPushButton("Opcion 3")
+        self.button3.clicked.connect(self.show_message_1)
+        self.button3.setMaximumSize(300, 25)
+        layout.addWidget(self.button3)
+        
+        # Boton de salida
+        exit_button = QPushButton("Salir")
+        exit_button.clicked.connect(self.close)
+        exit_button.setMaximumSize(300, 25)
+        layout.addWidget(exit_button)
+    
+    def create_layouts(self):
+        # Opcion 1
+        option1 = QWidget()
+        option1_layout = QVBoxLayout(option1)
 
-# Function for Button 4
-def button4_action():
-  root.quit()
+        # QTextBrowser para mostrar texto grande y con hyperlinks
+        self.test_text = QTextBrowser()
+        self.test_text.setOpenExternalLinks(True)  # Si esto es false se borra en QT
 
-# Create the main window
-root = tk.Tk()
-root.title("App Prototipo")
+        # Leer texto
+        file_name = "mplus.txt"
+        file_path = os.path.join(os.path.dirname(__file__), file_name)
 
-root.geometry("250x280")
+        print("Buscando en:", file_path)  # Debugging
 
-# Create buttons
-button1 = tk.Button(root, text="Funcionalidad 1", command=button1_action)
-button1.pack(pady=10)
+        try:
+            with open(file_path, 'r') as file:
+                file_content = file.read()
+                self.test_text.setHtml(file_content)  # Si lo lee como txt puro no se ve
+        except FileNotFoundError:
+            self.test_text.setText(f"File not found: {file_path}")
+        except Exception as e:
+            self.test_text.setText(f"Error reading file: {e}")
 
-button2 = tk.Button(root, text="Funcionalidad 2", command=button2_action)
-button2.pack(pady=10)
+        option1_layout.addWidget(self.test_text)
 
-button3 = tk.Button(root, text="Funcionalidad 3", command=button3_action)
-button3.pack(pady=10)
+        # Button to show a message
+        option1_button = QPushButton("Toca aquí")
+        option1_button.clicked.connect(self.show_message_1)
+        option1_button.setMaximumSize(300, 25)
+        option1_layout.addWidget(option1_button)
 
-# Button to generate the bar chart
-chart_button = tk.Button(root, text="Gráfico", command=generate_bar_chart)
-chart_button.pack(pady=20)
+        # Button to go back to the main screen
+        back_button1 = QPushButton("Volver")
+        back_button1.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(0))
+        back_button1.setMaximumSize(300, 25)
+        option1_layout.addWidget(back_button1)
 
-# Exit button
-button4 = tk.Button(root, text="Salir", command=button4_action)
-button4.pack(pady=10)
+        self.stacked_widget.addWidget(option1)
 
-# Start the main event loop
-root.mainloop()
+        # Opcion 2
+        
+        # Create the canvas with matplotlib
+        self.figure, self.ax = plt.subplots()
+        self.canvas = FigureCanvas(self.figure)
+
+        # Set up empty plot
+        self.initialize_plot()
+
+        # Create layout with an empty canvas
+        option2 = QWidget()
+        option2_layout = QVBoxLayout(option2)
+        option2_label = QLabel("Esta es la opción 2")
+        option2_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        option2_layout.addWidget(option2_label)
+        option2_layout.addWidget(self.canvas)
+        option2.setLayout(option2_layout)
+
+        # Button to load the bar chart on the canvas
+        option2_button = QPushButton("Cargar datos al canvas")
+        option2_button.clicked.connect(self.plot_data1)
+        option2_layout.addWidget(option2_button)
+
+        # Button to clear the canvas
+        option2_button2 = QPushButton("Limpiar canvas")
+        option2_button2.clicked.connect(self.unplot_data1)
+        option2_layout.addWidget(option2_button2)
+
+        # Return to the main screen
+        back_button2 = QPushButton("Volver")
+        back_button2.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(0))
+        option2_layout.addWidget(back_button2)
+
+        self.stacked_widget.addWidget(option2)
+        
+    def show_message_1(self):
+        QMessageBox.information(self, "Mensaje", "Ha aparecido un mensaje salvaje!")
+
+    def initialize_plot(self):
+        self.ax.clear()
+        self.ax.set_xlabel('Base Stat Value')
+        self.ax.set_ylabel('Stat Category')
+        self.ax.set_xlim(0, 150)
+        self.ax.set_ylim(-1, 6)
+        self.ax.set_yticks(range(6))
+        self.ax.set_yticklabels(['HP', 'Attack', 'Defense', 'Sp. Attack', 'Sp. Defense', 'Speed'])
+        self.figure.tight_layout()
+        self.canvas.draw()
+    
+    def plot_data1(self):
+        self.ax.clear()
+
+        # Data Sylveon
+        stats = ['HP', 'Attack', 'Defense', 'Sp. Attack', 'Sp. Defense', 'Speed']
+        baseStats = [95, 65, 65, 110, 130, 60]
+        colors = ['#FF9999', '#FFCC99', '#99CCFF', '#FFCCFF', '#99FF99', '#CC99FF']
+
+        # Create axis data
+        self.ax.barh(stats, baseStats, color=colors)
+        self.ax.set_xlabel('Base Stat Value')
+        self.ax.set_ylabel('Stat Category')
+        self.ax.set_title('Sylveon Base Stats')
+        self.ax.set_xlim(0, 150)
+        self.figure.tight_layout()
+
+        # Refresh the plot
+        self.canvas.draw()
+
+    def unplot_data1(self):
+        self.ax.clear()
+        self.initialize_plot()
+        self.canvas.draw()
+
+    def open_link(self, url):
+        # Open the link
+        # TODO(anyone): Investigar si se pueden ver desde el mismo QT.
+        QDesktopServices.openUrl(QUrl(url.toString()))
+
+if __name__ == '__main__':
+    app = QApplication(sys.argv)
+    window = MainWindow()
+    window.setWindowTitle('App Prototipo Plexus')
+    window.show()
+    sys.exit(app.exec_())
