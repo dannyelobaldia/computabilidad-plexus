@@ -72,9 +72,14 @@ class MainWindow(QMainWindow):
         self.test_text = QTextBrowser()
         self.test_text.setOpenExternalLinks(True)  # Si esto es false se borra en QT
 
-        # Leer texto
+        # Read text from file
         file_name = "mplus.txt"
-        file_path = os.path.join(os.path.dirname(__file__), file_name)
+        if getattr(sys, 'frozen', False):
+            # The application is running in a bundle
+            file_path = os.path.join(sys._MEIPASS, file_name)
+        else:
+            # The application is not running in a bundle
+            file_path = os.path.join(os.path.dirname(__file__), file_name)
 
         print("Buscando en:", file_path)  # Debugging
 
