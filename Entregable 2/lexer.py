@@ -90,6 +90,7 @@ tokens = (
     'I_OPEN',
     'I_CLOSE',
     'QUALIFIER_OPEN',
+    'QUALIFIER_ID',
     'QUALIFIER_CLOSE',
     'EM_OPEN',
     'EM_CLOSE',
@@ -288,8 +289,8 @@ def t_P_CLASS(t):
     r'<p\sclass="">'
     return t
 
-def t_DATA(t):
-    r'"([^"]*)"'
+def t_DESCRIPTOR_ID(t):
+    r'"D[0-9]{6}"'
     return t
 
 def t_GROUP_OPEN(t):
@@ -305,7 +306,7 @@ def t_LANGUAGE_MT_OPEN(t):
     return t
 
 def t_LANGUAGE_MT_CLOSE(t):
-    r'</language-mapped-topic'
+    r'</language-mapped-topic>'
     return t
 
 def t_MESH_HEADING_OPEN(t):
@@ -318,10 +319,6 @@ def t_MESH_HEADING_CLOSE(t):
 
 def t_DESCRIPTOR_OPEN(t):
     r'<descriptor'
-    return t
-
-def t_DESCRIPTOR_ID(t):
-    r'\"[A-Z]\d+\"'
     return t
     
 def t_DESCRIPTOR_CLOSE(t):
@@ -453,6 +450,10 @@ def t_I_CLOSE(t):
 
 def t_QUALIFIER_OPEN(t):
     r'<qualifier'
+    return t
+
+def t_QUALIFIER_ID(t):
+    r'"Q[0-9]{6}"'
     return t
 
 def t_QUALIFIER_CLOSE(t):
@@ -601,6 +602,10 @@ def t_STYLE(t):
 
 def t_TYPE(t):
     'type='
+    return t
+
+def t_DATA(t):
+    r'"([^"]*)"'
     return t
 
 t_TEXT = r'[^<>\n]+'
