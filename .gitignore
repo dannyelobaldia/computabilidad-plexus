@@ -1,0 +1,6 @@
+file.txt
+__pycache__
+calculadora.py
+*.out
+parsetab.py
+.DS_Store

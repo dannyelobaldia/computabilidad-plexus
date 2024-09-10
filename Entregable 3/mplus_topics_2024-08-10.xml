@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE health-topics PUBLIC "-//NLM//DTD health-topics //EN" "https://medlineplus.gov/xml/mplus_topics.dtd">
+<health-topics total="2044" date-generated="08/10/2024 02:30:32">
+<health-topic meta-desc="Complex regional pain syndrome, CRPS or Reflex Sympathetic Dystrophy, RSD are chronic pain conditions. They cause intense pain and can spread." title="Complex Regional Pain Syndrome" url="https://medlineplus.gov/complexregionalpainsyndrome.html" id="382" language="English" date-created="11/03/1999">
+<also-called>CRPS</also-called>
+<also-called>Causalgia</also-called>
+<also-called>Reflex sympathetic dystrophy</also-called>
+<full-summary><p>Complex regional pain syndrome (CRPS) is a <a href="https://medlineplus.gov/chronicpain.html">chronic pain</a> condition. It causes intense pain, usually in the arms, hands, legs, or feet. It may happen after an injury, either to a nerve or to tissue in the affected area. Rest and time may only make it worse.</p>
+
+<p>Symptoms in the affected area are:</p><ul>
+<li>Dramatic changes in skin temperature, color, or texture</li>
+<li>Intense burning pain</li>
+<li>Extreme skin sensitivity</li>
+<li>Swelling and stiffness in affected joints</li>
+<li>Decreased ability to move the affected body part</li>
+</ul>
+
+<p>The cause of CRPS is unknown. There is no specific diagnostic test. Your doctor will diagnose CRPS based on your signs and symptoms.</p> 
+
+<p>There is no cure. It can get worse over time, and may spread to other parts of the body. Occasionally the symptoms go away, either temporarily or for good. Treatment focuses on relieving the pain, and can include medicines, physical therapy, and nerve blocks.</p>
+
+<p class="">NIH: National Institute of Neurological Disorders and Stroke</p></full-summary>
+<group url="https://medlineplus.gov/brainandnerves.html" id="14">Brain and Nerves</group>
+<language-mapped-topic url="https://medlineplus.gov/spanish/complexregionalpainsyndrome.html" id="2121" language="Spanish">Síndrome de dolor regional complejo</language-mapped-topic>
+<mesh-heading>
+<descriptor id="D020918">Complex Regional Pain Syndromes</descriptor>
+</mesh-heading>
+<other-language vernacular-name="español" url="https://medlineplus.gov/spanish/complexregionalpainsyndrome.html">Spanish</other-language>
+<primary-institute url="http://www.ninds.nih.gov/">National Institute of Neurological Disorders and Stroke</primary-institute>
+<see-reference>Causalgia</see-reference>
+<see-reference>Reflex Sympathetic Dystrophy</see-reference>
+<site title="ClinicalTrials.gov: Causalgia" url="https://clinicaltrials.gov/search?cond=%22Causalgia%22&amp;aggFilters=status:not%20rec">
+<information-category>Clinical Trials</information-category>
+<organization>National Institutes of Health</organization>
+<standard-description>NIH</standard-description>
+</site>
+<site title="ClinicalTrials.gov: Complex Regional Pain Syndromes" url="https://clinicaltrials.gov/search?cond=%22Complex+Regional+Pain+Syndromes%22&amp;aggFilters=status:not%20rec">
+<information-category>Clinical Trials</information-category>
+<organization>National Institutes of Health</organization>
+<standard-description>NIH</standard-description>
+</site>
+<site title="ClinicalTrials.gov: Reflex Sympathetic Dystrophy" url="https://clinicaltrials.gov/search?cond=%22Reflex+Sympathetic+Dystrophy%22&amp;aggFilters=status:not%20rec">
+<information-category>Clinical Trials</information-category>
+<organization>National Institutes of Health</organization>
+<standard-description>NIH</standard-description>
+</site>
+<site title="Complex Regional Pain Syndrome" url="https://www.mayoclinic.org/diseases-conditions/crps-complex-regional-pain-syndrome/symptoms-causes/syc-20371151?p=1" language-mapped-url="https://www.mayoclinic.org/es/diseases-conditions/crps-complex-regional-pain-syndrome/symptoms-causes/syc-20371151?p=1">
+<information-category>Learn More</information-category>
+<organization>Mayo Foundation for Medical Education and Research</organization>
+</site>
+<site title="Complex Regional Pain Syndrome" url="https://www.ninds.nih.gov/health-information/disorders/complex-regional-pain-syndrome" language-mapped-url="https://espanol.ninds.nih.gov/es/trastornos/sindrome-de-dolor-regional-complejo">
+<information-category>Start Here</information-category>
+<organization>National Institute of Neurological Disorders and Stroke</organization>
+<standard-description>NIH</standard-description>
+</site>
+<site title="Complex Regional Pain Syndrome" url="https://familydoctor.org/condition/complex-regional-pain-syndrome/?adfree=true" language-mapped-url="https://es.familydoctor.org/condicion/sindrome-de-dolor-regional-complejo-es/?adfree=true">
+<information-category>Learn More</information-category>
+<organization>American Academy of Family Physicians</organization>
+</site>
+<site title="Complex regional pain syndrome" url="https://medlineplus.gov/ency/article/007184.htm" language-mapped-url="https://medlineplus.gov/spanish/ency/article/007184.htm">
+<information-category>Patient Handouts</information-category>
+<organization>Medical Encyclopedia</organization>
+</site>
+<site title="Complex Regional Pain Syndrome (Reflex Sympathetic Dystrophy)" url="https://www.orthoinfo.org/en/diseases--conditions/complex-regional-pain-syndrome-reflex-sympathetic-dystrophy/" language-mapped-url="https://orthoinfo.aaos.org/es/diseases--conditions/sindrome-de-dolor-regional-complejo-distrofia-simpatica-refleja-crps">
+<information-category>Start Here</information-category>
+<organization>American Academy of Orthopaedic Surgeons</organization>
+</site>
+<site title="Helping Youth with CRPS Succeed in School" url="https://rsds.org/wp-content/uploads/2014/12/schoolbrochure_final.pdf">
+<information-category>Learn More</information-category>
+<organization>Reflex Sympathetic Dystrophy Syndrome Association of America</organization>
+<standard-description>PDF</standard-description>
+</site>
+<site title="Complex Regional Pain Syndrome" url="https://pubmed.ncbi.nlm.nih.gov/?term=%22Complex+Regional+Pain+Syndromes%22%5Bmajr%3Anoexp%5D+AND+humans%5Bmh%5D+AND+english%5Bla%5D+AND+%22last+1+Year%22+%5Bedat%5D+NOT+%28letter%5Bpt%5D+OR+case+reports%5Bpt%5D+OR+editorial%5Bpt%5D+OR+comment%5Bpt%5D%29+AND+free+full+text%5Bsb%5D+">
+<information-category>Journal Articles</information-category>
+</site>
+<site title="Signs and Symptoms of CRPS/RSD" url="https://rsds.org/living-with-crps/signs-symptoms/">
+<information-category>Learn More</information-category>
+<organization>Reflex Sympathetic Dystrophy Syndrome Association of America</organization>
+</site>
+<site title="Spinal cord stimulation" url="https://medlineplus.gov/ency/article/007560.htm" language-mapped-url="https://medlineplus.gov/spanish/ency/article/007560.htm">
+<information-category>Patient Handouts</information-category>
+<organization>Medical Encyclopedia</organization>
+</site>
+</health-topic>
+</health-topics>
