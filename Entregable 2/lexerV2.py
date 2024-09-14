@@ -211,7 +211,14 @@ def t_URL(t):
     return t
 
 def t_WEB_PAGES(t):
-    r'\"https?:\S+\"'
+    r'''\"https?:\S+\"
+    | \"https?:\/\/[^\"]+\"'''
+    url = t.value[1:-1]  # Remove quotes
+
+    if ',' in url:
+        url = url.split(',')[0]
+    
+    t.value = url
     return t
 
 def t_ID(t):
