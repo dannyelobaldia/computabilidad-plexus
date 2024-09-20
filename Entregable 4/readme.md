@@ -2,7 +2,12 @@
 
 ## Descripción
 
-Este programa utiliza la implementación realizada en la etapa anterior de un analizador léxico "lexer" en Python y agrega a esta la función de analizador sintáctico "[parser](./parser.py)". Mediante la definición de estructuras gramaticales utilizando los "tokens" definidos en la etapa del "lexer" se logra analizar un texto de entrada con formato similar al documento que se encuentra [en este repositorio](./mplus_topics_2024-08-10.xml). Este programa utiliza la biblioteca **PLY** del lenguaje Python.
+Este programa implementa el guardado de los elementos capturados por la gramática definida en la entrega anterior en una estructura de diccionario dinámica en Python.
+
+Utilizando las funciones de [analizador léxico y sintáctico](../Entregable%203.5%20fixes) se reconocen elementos en un texto **.xml** con un formato similar al documento que se encuentra [en este repositorio](./mplus_topics_2024-08-10.xml) y estos elementos se almacenan en una estructura de datos para posteriormente darle uso en la aplicación de usuario. 
+
+Este programa hace uso de la biblioteca **PLY** del lenguaje Python.
+
 
 ## Instrucciones de uso
 
@@ -16,7 +21,7 @@ sudo apt install python3
 
 ### Instalar dependencias
 
-Para la funcionalidad del programa *NO* se necesita instalar la dependecia de *PLY* puesto que ya viene dentro de la carpeta de [Entregable 3.5](../Entregable 3.5 fixes/), pero se puede instalar directamente en **Python** de la siguiente forma:
+Para la funcionalidad del programa *NO* se necesita instalar la dependecia de *PLY* puesto que ya viene dentro de la carpeta de [Entregable 4](../Entregable%204/), pero se puede instalar directamente en **Python** de la siguiente forma:
 
 ``` bash
 pip install ply
@@ -34,10 +39,10 @@ python -m pip install ply
 
 ### Ejecutar el programa
 
-Para ejecutar el programa, ingrese el siguiente comando en la línea de comandos dentro de la carpeta [entregable 3.5](../Entregable 3.5 fixes/).
+Para ejecutar el programa, ingrese el siguiente comando en la línea de comandos dentro de la carpeta [Entregable  4](../Entregable%204/).
 
 ``` bash
-python3 ./parser.py
+python3 ./storer.py
 ```
 
 ## Creditos

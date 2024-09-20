@@ -29,7 +29,7 @@ class HealthTopic:
             'url': None,
             'language': None,
             'also_called': [],
-            'groups': [],  # Añade un atributo para almacenar grupos
+            'groups': [],
             'language_mt': [],
             'descriptor': [],
             'qualifier': [],
@@ -50,7 +50,7 @@ class HealthTopic:
         self.data['also_called'].append(alias)
 
     def add_group(self, group):
-        self.data['groups'].append(group)  # Método para agregar un grupo
+        self.data['groups'].append(group)
 
     def add_language_mt(self, language_mt):
         self.data['language_mt'].append(language_mt)
@@ -84,12 +84,7 @@ class HealthTopic:
     def __repr__(self):
         return f"HealthTopic({self.data})"
 
-
-
 health_topics = []
-#also_called_values = []
-
-
 
 tokens = (
     'XML_DECLARATION_OPEN',
@@ -152,7 +147,6 @@ tokens = (
     'QUALIFIER_OPEN',
     'QUALIFIER_ID',
     'QUALIFIER_CLOSE',
-    # 'CLOSING_DECLARATION',
     'DATA',
     'TEXT',
 )
@@ -238,7 +232,7 @@ def t_URL(t):
 def t_WEB_PAGES(t):
     r'''\"https?:\S+\"
     | \"https?:\/\/[^\"]+\"'''
-    url = t.value[1:-1]  # Remove quotes
+    url = t.value[1:-1]
 
     if ',' in url:
         url = url.split(',')[0]
@@ -407,10 +401,6 @@ def t_QUALIFIER_CLOSE(t):
     r'</qualifier>'
     return t
 
-# def t_CLOSING_DECLARATION(t):
-#     r'/>'
-#     return t
-
 def t_DATA(t):
     r'"([^"]*)"'
     t.value = t.value[1:-1]
@@ -485,7 +475,7 @@ def p_Called(t):
 def p_Meta_desc(t):
     '''Meta_desc : META_DESC DATA Title_section Url_section Id_section Language_section Date_section DECLARATION_CLOSE'''
     global HealthTopic
-    topic = HealthTopic(meta_desc=t[2])  # Crea un nuevo HealthTopic
+    topic = HealthTopic(meta_desc=t[2])
     topic.set_field('title', t[3][2])
     topic.set_field('id', t[5][2])
     topic.set_field('date_created', t[7][2])
@@ -515,32 +505,21 @@ def p_Date_section(t):
     '''Date_section : DATE_CREATED DATE'''
     t[0] = ('Date_section', t[1], t[2])
 
-# def p_Also_called(t):
-#     '''Also_called : ALSO_CALLED_OPEN TEXT ALSO_CALLED_CLOSE
-#                    | ALSO_CALLED_OPEN TEXT ALSO_CALLED_CLOSE Also_called'''
-#     if len(t) == 4:
-#         t[0] = ('Also_called', t[1], t[2], t[3])
-#     elif len(t) == 5:
-#         t[0] = ('Also_called', t[1], t[2], t[3], t[4])
-
 def p_Also_called(t):
     '''Also_called : ALSO_CALLED_OPEN TEXT ALSO_CALLED_CLOSE
                    | ALSO_CALLED_OPEN TEXT ALSO_CALLED_CLOSE Also_called'''
-    alias = t[2]  # Obtén el texto del alias
+    alias = t[2]
     if len(t) == 4:
-        # Agrega el alias al último HealthTopic
         if health_topics:
             health_topics[-1].add_also_called(alias)
     elif len(t) == 5:
-        # También agrega el alias al último HealthTopic en el caso de múltiples
         if health_topics:
             health_topics[-1].add_also_called(alias)
 
 def p_Full_summary(t):
     '''Full_summary : FULL_SUMMARY_OPEN FULL_SUMMARY FULL_SUMMARY_CLOSE'''
     if health_topics:
-        # Asigna el full_summary al último HealthTopic
-        full_summary_text = t[2]  # Obtiene el texto completo
+        full_summary_text = t[2]
         health_topics[-1].set_field('full_summary', full_summary_text)
 
 
@@ -552,44 +531,35 @@ def p_Groups(t):
     else:
         t[0] = ('Groups', t[1], t[2])
 
-# def p_Group(t):
-#     '''Group : GROUP_OPEN ID NUMBER URL WEB_PAGES DECLARATION_CLOSE TEXT GROUP_CLOSE
-#     | GROUP_OPEN URL WEB_PAGES ID NUMBER DECLARATION_CLOSE TEXT GROUP_CLOSE'''
-#     t[0] = ('Group', t[1], t[2], t[3], t[4], t[5], t[6])
-
 def p_Group(t):
     '''Group : GROUP_OPEN ID NUMBER URL WEB_PAGES DECLARATION_CLOSE TEXT GROUP_CLOSE'''
 
-    group_number = t[3]  # NUMBER
+    group_number = t[3]
     group_url = t[5]
-    group_title = t[7]  # Title (TEXT)
+    group_title = t[7]
 
-    # Crear un diccionario para el grupo
     group = {
         'id': group_number,
         'url' : group_url,
         'title': group_title
     }
 
-    # Agregar el grupo al último HealthTopic
     if health_topics:
         health_topics[-1].add_group(group)
 
 def p_Group2(t):
     '''Group : GROUP_OPEN URL WEB_PAGES ID NUMBER DECLARATION_CLOSE TEXT GROUP_CLOSE'''
 
-    group_number = t[5]  # NUMBER
+    group_number = t[5]
     group_url = t[3]
-    group_title = t[7]  # Title (TEXT)
+    group_title = t[7]
 
-    # Crear un diccionario para el grupo
     group = {
         'id': group_number,
         'url' : group_url,
         'title': group_title
     }
 
-    # Agregar el grupo al último HealthTopic
     if health_topics:
         health_topics[-1].add_group(group)
 
@@ -604,7 +574,7 @@ def p_Language_map_topic(t):
 
 def p_Language_mt(t):
     '''Language_mt : LANGUAGE_MT_OPEN URL WEB_PAGES ID NUMBER LANGUAGE DATA DECLARATION_CLOSE TEXT LANGUAGE_MT_CLOSE'''
-    # t[0] = ('Language_mt', t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9])
+    
     lang_mt_url = t[3]
     lang_mt_id = t[5]
     lang_mt_language = t[7]
@@ -636,7 +606,7 @@ def p_Mesh_heading(t):
 
 def p_Descriptor(t):
     '''Descriptor : DESCRIPTOR_OPEN ID DESCRIPTOR_ID DECLARATION_CLOSE TEXT DESCRIPTOR_CLOSE'''
-    # t[0] = ('Descriptor', t[1], t[2], t[3], t[4], t[5], t[6])
+    
     descriptor_id = t[3]
     descriptor_text = t[5]
 
@@ -651,7 +621,7 @@ def p_Descriptor(t):
 
 def p_Qualifier(t):
     '''Qualifier : QUALIFIER_OPEN ID QUALIFIER_ID DECLARATION_CLOSE TEXT QUALIFIER_CLOSE'''
-    # t[0] = ('Qualifier', t[1], t[2], t[3], t[4], t[5], t[6])
+    
     qualifier_id = t[3]
     qualifier_text = t[5]
 
@@ -726,10 +696,6 @@ def p_See_reference(t):
     if len(t) == 5:
         see_reference_title = t[2]
 
-        # see_reference = {
-        #     'title':see_reference_title
-        # }
-
         if health_topics:
             health_topics[-1].add_see_reference(see_reference_title)
 
@@ -741,8 +707,6 @@ def p_Sites(t):
     else:
         t[0] = ('Sites', t[1], t[2])
 
-
-# info category agarra [2], organization agarra [2], standard agarra [2]
 def p_Site(t):
     '''Site : SITE_OPEN TITLE DATA URL WEB_PAGES LANGUAGE_M_URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
     t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
@@ -778,7 +742,6 @@ def p_Site(t):
     if health_topics:
         health_topics[-1].add_site(site)
 
-# info category agarra [2], organization agarra [2], standard agarra [2]
 def p_Site2(t):
     '''Site : SITE_OPEN URL WEB_PAGES TITLE DATA LANGUAGE_M_URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
     t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
@@ -813,7 +776,6 @@ def p_Site2(t):
     if health_topics:
         health_topics[-1].add_site(site)
 
-# info category agarra [2], organization agarra [2], standard agarra [2]
 def p_Site3(t):
     '''Site : SITE_OPEN TITLE DATA URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
     t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
@@ -846,7 +808,6 @@ def p_Site3(t):
     if health_topics:
         health_topics[-1].add_site(site)
 
-# info category agarra [2], organization agarra [2], standard agarra [2]
 def p_Site4(t):
     '''Site : SITE_OPEN URL WEB_PAGES TITLE DATA DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
     t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
@@ -878,26 +839,6 @@ def p_Site4(t):
 
     if health_topics:
         health_topics[-1].add_site(site)
-
-# def p_Site(t):
-#     '''Site : SITE_OPEN Empty DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
-#     t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
-
-# def p_Site_attributes(t):
-#     '''Site_attributes : TITLE DATA URL WEB_PAGES LANGUAGE_M_URL WEB_PAGES
-#             | URL WEB_PAGES TITLE DATA LANGUAGE_M_URL WEB_PAGES
-#             | TITLE DATA URL WEB_PAGES
-#             | URL WEB_PAGES TITLE DATA
-#             | Empty'''
-#     if len(t) == 3:
-#         t[0] = ('Stie_attribute', t[1], t[2])
-#     else:  # Empty
-#         t[0] = ('Stie_attribute', None)
-    
-# def p_Site_post_info(t):
-#     '''Site_post_info : Info_category Organization Standard_desc
-#     | Empty'''
-#     t[0] = ('Site_post_info', t[1])
 
 def p_Info_category(t):
     '''Info_category : INFORMATION_CATEGORY_OPEN TEXT INFORMATION_CATEGORY_CLOSE
@@ -949,6 +890,7 @@ def p_Empty(t):
 
 # ESTO NUNCA SIRVIO
 def p_error(p):
+    # La verdad se queda asi, no tengo idea de como hacerlo servir
     print(f"Syntax error at token {p.type}, line {p.lineno}")
 
 parser = yacc.yacc()
@@ -957,10 +899,10 @@ def parse_file(filename):
     with open(filename, 'r') as file:
         data = file.read()
     result = parser.parse(data)
-    #print(result)
 
 parse_file('Entregable 4/mplus_topics_2024-08-10.xml')
 
+# TESTING AREA
 
 print('Health Topic Total', healthTopicsTotal)
 print('Health Topic Date Created',healthTopicDate)
@@ -987,5 +929,7 @@ if health_topics:
     print("Related Topic:", topic.related_topics)
 else:
     print("No hay Health Topics disponibles.")
+
+print("Hay un total de ", len(health_topics), " Health Topics")
 
 
