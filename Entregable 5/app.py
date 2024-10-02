@@ -1011,6 +1011,7 @@ class MyApp(QWidget):
 
             # Create a QTextBrowser to display the full summary
             text_browser = QTextBrowser(dialog)
+            text_browser.setOpenExternalLinks(True) 
             text_browser.setReadOnly(True)  # Make it read-only
             text_browser.setHtml(topic.full_summary)  # Set the HTML content
 
@@ -1030,9 +1031,7 @@ class MyApp(QWidget):
             QMessageBox.information(self, title, "Description not found.")
 
     def open_link(self, url: QUrl):
-        # Open the URL in the default web browser
         webbrowser.open(url.toString())
-
 
     def parse_xml(self):
         QMessageBox.information(self, 'Info', 'Parse XML button clicked!')
