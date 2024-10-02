@@ -1,197 +1,1047 @@
-import matplotlib
-matplotlib.use('Qt5Agg')  # Set the backend to Qt5Agg to work with PyQt5
+# Copyright Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> & Erick Sibaja <erick.sibaja@ucr.ac.cr>
 
-import matplotlib.pyplot as plt
-import os
+# ------------------------------------------------------------
+ # storer.py
+ #
+ # Parse a specific xml file
+ # Store specific terminal characters in a data structure
+ #
+ # Seems to not run on all PC
+ # FIX:
+ # import sys
+ # sys.setrecurionlimit(10**6)
+ # ------------------------------------------------------------
+import ply.lex as lex
+import ply.yacc as yacc
+
+healthTopicsTotal = 0
+healthTopicDate = None
+HealthTopicTime = None
+
+class HealthTopic:
+    def __init__(self, meta_desc=None, full_summary=None):
+        self.data = {
+            'meta_desc': meta_desc,
+            'full_summary': full_summary,
+            'title': None,
+            'id': None,
+            'date_created': None,
+            'url': None,
+            'language': None,
+            'also_called': [],
+            'groups': [],
+            'language_mt': [],
+            'descriptor': [],
+            'qualifier': [],
+            'other_language': [],
+            'primary_institute': [],
+            'see_reference': [],
+            'site': [],
+            'related_topics': []
+        }
+
+    def set_field(self, key, value):
+        if key in self.data:
+            self.data[key] = value
+        else:
+            raise KeyError(f"{key} no es un campo válido")
+
+    def add_also_called(self, alias):
+        self.data['also_called'].append(alias)
+
+    def add_group(self, group):
+        self.data['groups'].append(group)
+
+    def add_language_mt(self, language_mt):
+        self.data['language_mt'].append(language_mt)
+
+    def add_descriptor(self, descriptor):
+        self.data['descriptor'].append(descriptor)
+
+    def add_qualifier(self, qualifier):
+        self.data['qualifier'].append(qualifier)
+
+    def add_other_language(self, other_language):
+        self.data['other_language'].append(other_language)
+
+    def add_primary_institute(self, primary_institute):
+        self.data['primary_institute'].append(primary_institute)
+
+    def add_see_reference(self, see_reference):
+        self.data['see_reference'].append(see_reference)
+
+    def add_site(self, site):
+        self.data['site'].append(site)
+
+    def add_related_topics(self, related_topics):
+        self.data['related_topics'].append(related_topics)
+
+    def __getattr__(self, attr):
+        if attr in self.data:
+            return self.data[attr]
+        raise AttributeError(f"'HealthTopic' object has no attribute '{attr}'")
+
+    def __repr__(self):
+        return f"HealthTopic({self.data})"
+    
+    def __str__(self):
+        # Customize how the HealthTopic is represented as a string
+        title = self.data['title'] if self.data['title'] else "Untitled"
+        summary = self.data['full_summary'] if self.data['full_summary'] else "No summary available."
+        return f"{title}\nSummary: {summary}"
+
+health_topics = []
+
+health_topic_dict = {}
+
+tokens = (
+    'XML_DECLARATION_OPEN',
+    'XML_DECLARATION_CLOSE',
+    'XML_VERSION',
+    'XML_VERSION_NUM',
+    'XML_ENCODING',
+    'XML_ENCODER',
+    'DOCTYPE',
+    'HT_DECLARATION_OPEN',
+    'HT_DECLARATION_CLOSE',
+    'HT_TOTAL',
+    'HT_DATE_GENERATED',
+    'HT_DATE',
+    'HT_TIME',
+    'DECLARATION_CLOSE',
+    'HEALTH_TOPIC_OPEN',
+    'HEALTH_TOPIC_CLOSE',
+    'META_DESC',
+    'TITLE',
+    'URL',
+    'WEB_PAGES',
+    'ID',
+    'NUMBER',
+    'LANGUAGE',
+    'DATE_CREATED',
+    'DATE',
+    'ALSO_CALLED_OPEN',
+    'ALSO_CALLED_CLOSE',
+    'FULL_SUMMARY_OPEN',
+    'FULL_SUMMARY_CLOSE',
+    'FULL_SUMMARY',
+    'GROUP_OPEN',
+    'GROUP_CLOSE',
+    'LANGUAGE_MT_OPEN',
+    'LANGUAGE_MT_CLOSE',
+    'MESH_HEADING_OPEN',
+    'MESH_HEADING_CLOSE',
+    'DESCRIPTOR_OPEN',
+    'DESCRIPTOR_ID',
+    'DESCRIPTOR_CLOSE',
+    'OTHER_LANGUAGE_OPEN',
+    'OL_VERNACULAR_NAME',
+    'OTHER_LANGUAGE_CLOSE',
+    'PRIMARY_INSTITUTE_OPEN',
+    'PRIMARY_INSTITUTE_CLOSE',
+    'SEE_REFERENCE_OPEN',
+    'SEE_REFERENCE_CLOSE',
+    'SITE_OPEN',
+    'LANGUAGE_M_URL',
+    'INFORMATION_CATEGORY_OPEN',
+    'INFORMATION_CATEGORY_CLOSE',
+    'ORGANIZATION_OPEN',
+    'ORGANIZATION_CLOSE',
+    'SITE_CLOSE',
+    'STANDARD_DESCRIPTION_OPEN',
+    'STANDARD_DESCRIPTION_CLOSE',
+    'RELATED_TOPIC_OPEN',
+    'RELATED_TOPIC_CLOSE',
+    'QUALIFIER_OPEN',
+    'QUALIFIER_ID',
+    'QUALIFIER_CLOSE',
+    'DATA',
+    'TEXT',
+)
+
+def t_XML_DECLARATION_OPEN(t): 
+    r'<\?xml'
+    return t
+
+def t_XML_DECLARATION_CLOSE(t):
+    r'\?>'
+    return t
+
+def t_XML_VERSION(t):
+    r'version='
+    return t
+
+def t_XML_VERSION_NUM(t):
+    r'"[0-9]\.[0-9]"'
+    return t
+
+def t_XML_ENCODING(t):
+    r'encoding='
+    return t
+
+def t_XML_ENCODER(t):
+    r'\"(UTF-8|UTF-16|UTF-32|ASCII|ISO-8859-1|ISO-8859-15|Windows-1252|Shift[ -]JIS|EUC-JP|GB(?:2312|K|18030)|Big5|KOI8-R|MacRoman|Cp1251|ISO-2022|Base64)\"'
+    return t
+
+def t_DOCTYPE(t):
+    r'<!DOCTYPE.*?>'
+    return t
+
+def t_HT_DECLARATION_OPEN(t):
+    r'<health\-topics'
+    return t
+
+def t_HT_DECLARATION_CLOSE(t):
+    r'</health-topics>'
+    return t
+
+def t_HT_TOTAL(t):
+    r'total='
+    return t
+
+def t_HT_DATE_GENERATED(t):
+    r'date\-generated='
+    return t
+
+def t_HT_DATE(t):
+    r'"(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/(19|20)\d{2}\s'
+    t.value = t.value[1:]
+    return t
+
+def t_HT_TIME(t):
+    r'(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]"'
+    t.value = t.value[:-1]
+    return t
+
+def t_DECLARATION_CLOSE(t):
+    r'>'
+    return t
+
+def t_HEALTH_TOPIC_OPEN(t):
+    r'<health-topic'
+    return t
+
+def t_HEALTH_TOPIC_CLOSE(t):
+    r'</health-topic>'
+    return t
+
+def t_META_DESC(t):
+    r'meta-desc='
+    return t
+
+def t_TITLE(t):
+    r'title='
+    return t
+
+def t_URL(t):
+    r'url='
+    return t
+
+def t_WEB_PAGES(t):
+    r'''\"https?:\S+\"
+    | \"https?:\/\/[^\"]+\"'''
+    url = t.value[1:-1]
+
+    if ',' in url:
+        url = url.split(',')[0]
+    
+    t.value = url
+    return t
+
+def t_ID(t):
+    r'(id=)|(ID=)'
+    return t
+
+def t_NUMBER(t):
+    r'\"\d+\"'
+    t.value = int(t.value[1:-1])
+    return t
+
+def t_LANGUAGE(t):
+    r'language='
+    return t
+
+def t_DATE_CREATED(t):
+    r'date-created='
+    return t
+
+def t_DATE(t):
+    r'\"(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/(19|20)\d{2}\"'
+    return t
+
+def t_ALSO_CALLED_OPEN(t):
+    r'<also-called>'
+    return t
+
+def t_ALSO_CALLED_CLOSE(t):
+    r'</also-called>'
+    return t
+
+def t_FULL_SUMMARY_OPEN(t):
+    r'<full-summary>'
+    return t
+
+def t_FULL_SUMMARY_CLOSE(t):
+    r'</full-summary>'
+    return t
+
+def t_FULL_SUMMARY(t):
+    r'(?<=<full-summary>)(.|\n)*?(?=</full-summary>)'
+    return t
+
+def t_DESCRIPTOR_ID(t):
+    r'"D[0-9]+"'
+    return t
+
+def t_GROUP_OPEN(t):
+    r'<group'
+    return t
+
+def t_GROUP_CLOSE(t):
+    r'</group>'
+    return t
+
+def t_LANGUAGE_MT_OPEN(t):
+    r'<language-mapped-topic'
+    return t
+
+def t_LANGUAGE_MT_CLOSE(t):
+    r'</language-mapped-topic>'
+    return t
+
+def t_MESH_HEADING_OPEN(t):
+    r'<mesh-heading>'
+    return t
+
+def t_MESH_HEADING_CLOSE(t):
+    r'</mesh-heading>'
+    return t
+
+def t_DESCRIPTOR_OPEN(t):
+    r'<descriptor'
+    return t
+    
+def t_DESCRIPTOR_CLOSE(t):
+    r'</descriptor>'
+    return t
+
+def t_OTHER_LANGUAGE_OPEN(t):
+    r'<other-language'
+    return t
+
+def t_OL_VERNACULAR_NAME(t):
+    r'vernacular-name='
+    return t
+
+def t_OTHER_LANGUAGE_CLOSE(t):
+    r'</other-language>'
+    return t
+
+def t_PRIMARY_INSTITUTE_OPEN(t):
+    r'<primary-institute'
+    return t
+
+def t_PRIMARY_INSTITUTE_CLOSE(t):
+    r'</primary-institute>'
+    return t
+
+def t_SEE_REFERENCE_OPEN(t):
+    r'<see-reference>'
+    return t
+
+def t_SEE_REFERENCE_CLOSE(t):
+    r'</see-reference>'
+    return t
+
+def t_SITE_OPEN(t):
+    r'<site'
+    return t
+
+def t_LANGUAGE_M_URL(t):
+    r'language-mapped-url=' 
+    return t
+
+def t_INFORMATION_CATEGORY_OPEN(t):
+    r'<information-category>'
+    return t
+
+def t_INFORMATION_CATEGORY_CLOSE(t):
+    r'</information-category>'
+    return t
+    
+def t_ORGANIZATION_OPEN(t):
+    r'<organization>'
+    return t
+
+def t_ORGANIZATION_CLOSE(t):
+    r'</organization>'
+    return t
+
+def t_STANDARD_DESCRIPTION_OPEN(t):
+    r'<standard-description>'
+    return t
+
+def t_STANDARD_DESCRIPTION_CLOSE(t):
+    r'</standard-description>'
+    return t
+
+def t_SITE_CLOSE(t):
+    r'</site>'
+    return t
+
+def t_RELATED_TOPIC_OPEN(t):
+    r'<related-topic'
+    return t
+
+def t_RELATED_TOPIC_CLOSE(t):
+    r'</related-topic>'
+    return t
+
+def t_QUALIFIER_OPEN(t):
+    r'<qualifier'
+    return t
+
+def t_QUALIFIER_ID(t):
+    r'"Q[0-9]+"'
+    return t
+
+def t_QUALIFIER_CLOSE(t):
+    r'</qualifier>'
+    return t
+
+def t_DATA(t):
+    r'"([^"]*)"'
+    t.value = t.value[1:-1]
+    return t
+
+t_TEXT = r'[^<>\n]+'
+
+def t_newline(t):
+     r'\n+'
+     t.lexer.lineno += len(t.value)
+
+t_ignore  = ' \t'
+
+def t_error(t):
+    print("Illegal character '%s'" % t.value[0])
+    t.lexer.skip(1)
+
+lexer = lex.lex()
+
+# PARSER
+
+# no se si esto esta haciendo algo
+precedence = (
+    ('left', 'TITLE', 'URL'),
+    ('left', 'LANGUAGE_M_URL'),
+    ('left', 'OL_VERNACULAR_NAME'),
+    ('left', 'INFORMATION_CATEGORY_OPEN', 'ORGANIZATION_OPEN', 'STANDARD_DESCRIPTION_OPEN')
+)
+
+# INICIAL
+def p_Valid_xml(t):
+    '''Valid_xml : Header Body'''
+    t[0] = ('Valid_xml', t[1], t[2])
+
+def p_Header(t):
+    '''Header : XML_DECLARATION_OPEN XML_VERSION Version XML_ENCODING Encoder XML_DECLARATION_CLOSE DOCTYPE'''
+    t[0] = ('Header', t[1], t[2], t[3], t[4], t[5], t[6], t[7])
+
+def p_Version(t):
+    '''Version : XML_VERSION_NUM'''
+    t[0] = (t[1])
+
+def p_Encoder(t):
+    '''Encoder : XML_ENCODER'''
+    t[0] = (t[1])
+
+def p_Body(t):
+    '''Body : HT_DECLARATION_OPEN HT_TOTAL NUMBER HT_DATE_GENERATED HT_DATE HT_TIME DECLARATION_CLOSE Health_topics HT_DECLARATION_CLOSE'''
+    global healthTopicsTotal, healthTopicDate, HealthTopicTime
+    healthTopicsTotal = t[3]
+    healthTopicDate = t[5]
+    HealthTopicTime = t[6]
+    t[0] = ('Body', t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8])
+
+def p_Health_topics(t):
+    '''Health_topics : Health_topic
+                     | Health_topic Health_topics'''
+    if len(t) == 2:
+        t[0] = ('Health_topics', t[1])
+    else:
+        t[0] = ('Health_topics', t[1], t[2])
+
+def p_Health_topic(t):
+    '''Health_topic : HEALTH_TOPIC_OPEN Meta_desc Called Full_summary Groups Language_map_topic Mesh_heading Other_language Primary_institute Related_topics See_reference Sites HEALTH_TOPIC_CLOSE'''
+    t[0] = ('Health_topic', t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9], t[10], t[11], t[12], t[13])
+
+def p_Called(t):
+    '''Called : Also_called
+    | Empty'''
+    t[0] = ('Called', t[1])
+
+def p_Meta_desc(t):
+    '''Meta_desc : META_DESC DATA Title_section Url_section Id_section Language_section Date_section DECLARATION_CLOSE'''
+    global HealthTopic
+    topic = HealthTopic(meta_desc=t[2])
+    topic.set_field('title', t[3][2])
+    topic.set_field('id', t[5][2])
+    topic.set_field('date_created', t[7][2])
+    topic.set_field('url', t[4][2])
+    topic.set_field('language', t[6][2])
+    health_topics.append(topic)
+
+    t[0] = ('Meta_desc', t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8])
+
+def p_Title_section(t):
+    '''Title_section : TITLE DATA'''
+    t[0] = ('Title_section', t[1], t[2])
+
+def p_Url_section(t):
+    '''Url_section : URL WEB_PAGES'''
+    t[0] = ('Url_section', t[1], t[2])
+
+def p_Id_section(t):
+    '''Id_section : ID NUMBER'''
+    t[0] = ('Id_section', t[1], t[2])
+
+def p_Language_section(t):
+    '''Language_section : LANGUAGE DATA'''
+    t[0] = ('Language_section', t[1], t[2])
+
+def p_Date_section(t):
+    '''Date_section : DATE_CREATED DATE'''
+    t[0] = ('Date_section', t[1], t[2])
+
+def p_Also_called(t):
+    '''Also_called : ALSO_CALLED_OPEN TEXT ALSO_CALLED_CLOSE
+                   | ALSO_CALLED_OPEN TEXT ALSO_CALLED_CLOSE Also_called'''
+    alias = t[2]
+    if len(t) == 4:
+        if health_topics:
+            health_topics[-1].add_also_called(alias)
+    elif len(t) == 5:
+        if health_topics:
+            health_topics[-1].add_also_called(alias)
+
+def p_Full_summary(t):
+    '''Full_summary : FULL_SUMMARY_OPEN FULL_SUMMARY FULL_SUMMARY_CLOSE'''
+    if health_topics:
+        full_summary_text = t[2]
+        health_topics[-1].set_field('full_summary', full_summary_text)
+
+
+def p_Groups(t):
+    '''Groups : Group
+              | Group Groups'''
+    if len(t) == 2:
+        t[0] = ('Groups', t[1])
+    else:
+        t[0] = ('Groups', t[1], t[2])
+
+def p_Group(t):
+    '''Group : GROUP_OPEN ID NUMBER URL WEB_PAGES DECLARATION_CLOSE TEXT GROUP_CLOSE'''
+
+    group_number = t[3]
+    group_url = t[5]
+    group_title = t[7]
+
+    group = {
+        'id': group_number,
+        'url' : group_url,
+        'title': group_title
+    }
+
+    if health_topics:
+        health_topics[-1].add_group(group)
+
+def p_Group2(t):
+    '''Group : GROUP_OPEN URL WEB_PAGES ID NUMBER DECLARATION_CLOSE TEXT GROUP_CLOSE'''
+
+    group_number = t[5]
+    group_url = t[3]
+    group_title = t[7]
+
+    group = {
+        'id': group_number,
+        'url' : group_url,
+        'title': group_title
+    }
+
+    if health_topics:
+        health_topics[-1].add_group(group)
+
+
+def p_Language_map_topic(t):
+    '''Language_map_topic : Language_mt Language_map_topic
+                          | Empty'''
+    if len(t) == 2:
+        t[0] = ('Language_map_topic', t[1])
+    else:
+        t[0] = ('Language_map_topic', t[1], t[2])
+
+def p_Language_mt(t):
+    '''Language_mt : LANGUAGE_MT_OPEN URL WEB_PAGES ID NUMBER LANGUAGE DATA DECLARATION_CLOSE TEXT LANGUAGE_MT_CLOSE'''
+    
+    lang_mt_url = t[3]
+    lang_mt_id = t[5]
+    lang_mt_language = t[7]
+    lang_mt_text = t[9]
+
+    language_mt = {
+        'url':lang_mt_url,
+        'id':lang_mt_id,
+        'language':lang_mt_language,
+        'title': lang_mt_text
+    }
+
+    if health_topics:
+        health_topics[-1].add_language_mt(language_mt)
+        
+
+
+def p_Mesh_heading(t):
+    '''Mesh_heading : MESH_HEADING_OPEN Descriptor MESH_HEADING_CLOSE Mesh_heading
+                    | MESH_HEADING_OPEN Descriptor Qualifier MESH_HEADING_CLOSE Mesh_heading
+                    | Empty'''
+
+    if len(t) == 5:
+        t[0] = ('Mesh_heading', t[1], t[2], t[3], t[4])
+    elif len(t) == 2:
+        t[0] = ('Mesh_heading', t[1])
+    else:
+        t[0] = ('Mesh_heading', t[1], t[2], t[3], t[4], t[5])
+
+def p_Descriptor(t):
+    '''Descriptor : DESCRIPTOR_OPEN ID DESCRIPTOR_ID DECLARATION_CLOSE TEXT DESCRIPTOR_CLOSE'''
+    
+    descriptor_id = t[3]
+    descriptor_text = t[5]
+
+    descriptor = {
+        'descriptor_id':descriptor_id,
+        'title':descriptor_text
+    }
+
+    if health_topics:
+        health_topics[-1].add_descriptor(descriptor)
+
+
+def p_Qualifier(t):
+    '''Qualifier : QUALIFIER_OPEN ID QUALIFIER_ID DECLARATION_CLOSE TEXT QUALIFIER_CLOSE'''
+    
+    qualifier_id = t[3]
+    qualifier_text = t[5]
+
+    qualifier = {
+        'qualifier_id':qualifier_id,
+        'title':qualifier_text
+    }
+
+    if health_topics:
+        health_topics[-1].add_qualifier(qualifier)
+
+
+def p_Other_language(t):
+    '''Other_language : OTHER_LANGUAGE_OPEN OL_VERNACULAR_NAME DATA URL WEB_PAGES DECLARATION_CLOSE TEXT OTHER_LANGUAGE_CLOSE Other_language'''
+    
+    other_language_vernacular = t[3]
+    other_language_url = t[5]
+    other_language_english_name = t[7]
+
+    other_language = {
+        'vernacular_name': other_language_vernacular,
+        'url': other_language_url,
+        'language_tag': other_language_english_name
+    }
+
+    if health_topics:
+        health_topics[-1].add_other_language(other_language)
+    
+def p_Other_language2(t):
+    '''Other_language : OTHER_LANGUAGE_OPEN URL WEB_PAGES OL_VERNACULAR_NAME DATA DECLARATION_CLOSE TEXT OTHER_LANGUAGE_CLOSE Other_language'''
+
+    other_language_url = t[3]
+    other_language_vernacular = t[5]
+    other_language_english_name = t[7]
+
+    other_language = {
+        'url':other_language_url,
+        'vernacular_name':other_language_vernacular,
+        'language_tag':other_language_english_name
+    }
+
+    if health_topics:
+        health_topics[-1].add_other_language(other_language)
+    
+def p_Other_language3(t):
+    '''Other_language : Empty'''
+
+def p_Primary_institute(t):
+    '''Primary_institute : PRIMARY_INSTITUTE_OPEN Primary_institute_attribute DECLARATION_CLOSE TEXT PRIMARY_INSTITUTE_CLOSE Primary_institute'''
+    
+    primary_institute_url = t[2][2]
+    primary_institute_title = t[4]
+
+    primary_institute = {
+        'url':primary_institute_url,
+        'title':primary_institute_title
+    }
+
+    if health_topics:
+        health_topics[-1].add_primary_institute(primary_institute)
+
+def p_Primary_institute2(t):
+    '''Primary_institute : Empty'''
+
+def p_Primary_institute_attribute(t):
+    '''Primary_institute_attribute : URL WEB_PAGES'''
+    t[0] = ('Primary_institute_attribute', t[1], t[2])
+
+def p_See_reference(t):
+    '''See_reference : SEE_REFERENCE_OPEN TEXT SEE_REFERENCE_CLOSE See_reference
+                     | Empty'''
+    if len(t) == 5:
+        see_reference_title = t[2]
+
+        if health_topics:
+            health_topics[-1].add_see_reference(see_reference_title)
+
+def p_Sites(t):
+    '''Sites : Site
+             | Site Sites'''
+    if len(t) == 2:
+        t[0] = ('Sites', t[1])
+    else:
+        t[0] = ('Sites', t[1], t[2])
+
+def p_Site(t):
+    '''Site : SITE_OPEN TITLE DATA URL WEB_PAGES LANGUAGE_M_URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
+    t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
+
+    site_title = t[3]
+    site_url = t [5]
+    site_map_url = t[7]
+
+    if (len(t[9]) != 1):
+        site_info = t[9][2]
+    else:
+        site_info = None
+    
+    if (len(t[10]) == 5):
+        site_org = t[10][2]
+    else:
+        site_org = None
+        
+    if (len(t[11]) == 5):
+        site_desc = t[11][2]
+    else:
+        site_desc = None
+
+    site = {
+        'title': site_title,
+        'url': site_url,
+        'map_url': site_map_url,
+        'info': site_info,
+        'org': site_org,
+        'desc': site_desc        
+    }
+
+    if health_topics:
+        health_topics[-1].add_site(site)
+
+def p_Site2(t):
+    '''Site : SITE_OPEN URL WEB_PAGES TITLE DATA LANGUAGE_M_URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
+    t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
+
+    site_title = t[5]
+    site_url = t [3]
+    site_map_url = t[7]
+    if (len(t[9]) != 1):
+        site_info = t[9][2]
+    else:
+        site_info = None
+
+    if (len(t[10]) == 5):
+        site_org = t[10][2]
+    else:
+        site_org = None
+        
+    if (len(t[11]) == 5):
+        site_desc = t[11][2]
+    else:
+        site_desc = None
+
+    site = {
+        'title': site_title,
+        'url': site_url,
+        'map_url': site_map_url,
+        'info': site_info,
+        'org': site_org,
+        'desc': site_desc        
+    }
+
+    if health_topics:
+        health_topics[-1].add_site(site)
+
+def p_Site3(t):
+    '''Site : SITE_OPEN TITLE DATA URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
+    t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
+
+    site_title = t[3]
+    site_url = t [5]
+    if (len(t[7]) != 1):
+        site_info = t[7][2]
+    else:
+        site_info = None
+
+    if (len(t[8]) == 5):
+        site_org = t[8][2]
+    else:
+        site_org = None
+        
+    if (len(t[9]) == 5):
+        site_desc = t[9][2]
+    else:
+        site_desc = None
+
+    site = {
+        'title': site_title,
+        'url': site_url,
+        'info': site_info,
+        'org': site_org,
+        'desc': site_desc        
+    }
+
+    if health_topics:
+        health_topics[-1].add_site(site)
+
+def p_Site4(t):
+    '''Site : SITE_OPEN URL WEB_PAGES TITLE DATA DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
+    t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
+
+    site_title = t[5]
+    site_url = t [3]
+    if (len(t[7]) != 1):
+        site_info = t[7][2]
+    else:
+        site_info = None
+
+    if (len(t[8]) == 5):
+        site_org = t[8][2]
+    else:
+        site_org = None
+        
+    if (len(t[9]) == 5):
+        site_desc = t[9][2]
+    else:
+        site_desc = None
+
+    site = {
+        'title': site_title,
+        'url': site_url,
+        'info': site_info,
+        'org': site_org,
+        'desc': site_desc        
+    }
+
+    if health_topics:
+        health_topics[-1].add_site(site)
+
+def p_Info_category(t):
+    '''Info_category : INFORMATION_CATEGORY_OPEN TEXT INFORMATION_CATEGORY_CLOSE
+    | INFORMATION_CATEGORY_OPEN TEXT INFORMATION_CATEGORY_CLOSE Info_category'''
+    if len(t) == 4:
+        t[0] = ('Info_category', t[1], t[2], t[3])
+    else:
+        t[0] = ('Info_category', t[1], t[2], t[3], t[4])
+
+def p_Organization(t):
+    '''Organization : ORGANIZATION_OPEN TEXT ORGANIZATION_CLOSE Organization
+    | Empty'''
+    if len(t) == 2:
+        t[0] = ('Organization', t[1])
+    else:
+        t[0] = ('Organization', t[1], t[2], t[3], t[4])
+
+def p_Standard_desc(t):
+    '''Standard_desc : STANDARD_DESCRIPTION_OPEN TEXT STANDARD_DESCRIPTION_CLOSE Standard_desc
+    | Empty'''
+    if len(t) == 2:
+        t[0] = ('Standard_desc', t[1])
+    else:
+        t[0] = ('Standard_desc', t[1], t[2], t[3], t[4])
+
+def p_Related_topics(t):
+    '''Related_topics : RELATED_TOPIC_OPEN URL WEB_PAGES ID NUMBER DECLARATION_CLOSE TEXT RELATED_TOPIC_CLOSE Related_topics'''
+    related_topics_url = t[3]
+    related_topics_id = t[5]
+    related_topics_title = t[7]
+
+    related_topics = {
+        'url':related_topics_url,
+        'id':related_topics_id,
+        'title':related_topics_title
+    }
+
+    if health_topics:
+        health_topics[-1].add_related_topics(related_topics)
+    
+
+def p_Related_topics2(t):
+    '''Related_topics : Empty'''
+
+
+def p_Empty(t):
+    '''Empty :'''
+    t[0] = ('Empty')
+
+# ESTO NUNCA SIRVIO
+def p_error(p):
+    # La verdad se queda asi, no tengo idea de como hacerlo servir
+    print(f"Syntax error at token {p.type}, line {p.lineno}")
+
+parser = yacc.yacc()
+
+def parse_file(filename):
+    with open(filename, 'r') as file:
+        data = file.read()
+    result = parser.parse(data)
+
+parse_file('Entregable 5/mplus.xml')
+
+for topic in health_topics:
+    title = topic.title
+    if title:
+        health_topic_dict[title] = topic
+    else:
+        print(f"HealthTopic {topic} has no title and was not added to the dictionary")
+
+# TESTING AREA
+
 import sys
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from PyQt5.QtCore import Qt, QUrl
-from PyQt5.QtGui import QDesktopServices
-from PyQt5.QtWidgets import QApplication, QGridLayout, QMainWindow, QPushButton, QVBoxLayout, QWidget, QMessageBox, QStackedWidget, QLabel, QTextBrowser
+from PyQt5.QtWidgets import (
+    QApplication,
+    QWidget,
+    QVBoxLayout,
+    QPushButton,
+    QMessageBox,
+    QDialog,
+    QListWidget,
+    QTextEdit,
+    QTextBrowser,
+)
 
-class MainWindow(QMainWindow):
+from PyQt5.QtCore import QUrl
+import webbrowser
+
+class MyApp(QWidget):
     def __init__(self):
         super().__init__()
+        self.initUI()
 
-        self.setWindowTitle("Aplicacion")
-        self.setGeometry(100, 100, 800, 600)
+    def initUI(self):
+        self.setWindowTitle('Health Topics Parser')
+        self.setGeometry(100, 100, 300, 200)
 
-        # Widget principal
-        self.central_widget = QWidget()
-        self.setCentralWidget(self.central_widget)
-        self.main_layout = QVBoxLayout(self.central_widget)
+        layout = QVBoxLayout()
 
-        # Stack widget para manejar diferentes paginas
-        self.stacked_widget = QStackedWidget()
-        self.main_layout.addWidget(self.stacked_widget)
+        # Create buttons
+        btn1 = QPushButton('Show Topics', self)
+        btn1.clicked.connect(self.show_topics)
 
-        # Pagina principal
-        self.main_page = QWidget()
-        self.stacked_widget.addWidget(self.main_page)
-        self.create_main_page()
+        btn2 = QPushButton('Parse XML', self)
+        btn2.clicked.connect(self.parse_xml)
 
-        # Otras paginas / pantallas
-        self.create_layouts()
+        btn3 = QPushButton('Show Summary', self)
+        btn3.clicked.connect(self.show_summary)
 
-        # Conectar anchorClicked signal
-        if hasattr(self, 'test_text'):
-            self.test_text.anchorClicked.connect(self.open_link)
+        btn4 = QPushButton('Exit', self)
+        btn4.clicked.connect(self.close)
 
-    def create_main_page(self):
-        layout = QGridLayout(self.main_page)
-        layout.setContentsMargins(0, 30, 0, 30)
-        
-        # Crea los botones para cada opcion en el stack de widgets
-        # Layout 1
-        self.button1 = QPushButton("Opcion 1")
-        self.button1.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(1))
-        self.button1.setMaximumSize(300, 25)
-        layout.addWidget(self.button1)
+        # Add buttons to layout
+        layout.addWidget(btn1)
+        layout.addWidget(btn2)
+        layout.addWidget(btn3)
+        layout.addWidget(btn4)
 
-        # Layout 2
-        self.button2 = QPushButton("Opcion 2")
-        self.button2.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(2))
-        self.button2.setMaximumSize(300, 25)
-        layout.addWidget(self.button2)
-        
-        # Layout 3 Solo muestra directamente un mensaje en una nueva pestaña
-        self.button3 = QPushButton("Opcion 3")
-        self.button3.clicked.connect(self.show_message_1)
-        self.button3.setMaximumSize(300, 25)
-        layout.addWidget(self.button3)
-        
-        # Boton de salida
-        exit_button = QPushButton("Salir")
-        exit_button.clicked.connect(self.close)
-        exit_button.setMaximumSize(300, 25)
-        layout.addWidget(exit_button)
-    
-    def create_layouts(self):
-        # Opcion 1
-        option1 = QWidget()
-        option1_layout = QVBoxLayout(option1)
+        self.setLayout(layout)
 
-        # QTextBrowser para mostrar texto grande y con hyperlinks
-        self.test_text = QTextBrowser()
-        self.test_text.setOpenExternalLinks(True)  # Si esto es false se borra en QT
+    def show_topics(self):
+        global health_topic_dict
 
-        # Read text from file
-        file_name = "mplus.xml"
-        if getattr(sys, 'frozen', False):
-            # The application is running in a bundle
-            file_path = os.path.join(sys._MEIPASS, file_name)
+        # Check the number of topics
+        if not health_topic_dict:
+            QMessageBox.information(self, 'Health Topics', 'No titles available.')
+            return
+
+        # Create a dialog to display all titles
+        dialog = QDialog(self)
+        dialog.setWindowTitle('All Health Topics')
+        dialog.setGeometry(150, 150, 400, 300)
+
+        layout = QVBoxLayout(dialog)
+
+        # Create a list widget to display all titles
+        list_widget = QListWidget(dialog)
+
+        # Add titles to the list widget
+        for title in health_topic_dict.keys():
+            list_widget.addItem(title)
+
+        layout.addWidget(list_widget)
+
+        # Connect item clicked signal to display the corresponding description
+        list_widget.itemClicked.connect(lambda item: self.display_topic_details(item.text()))
+
+        # Show the dialog
+        dialog.exec_()
+
+    def display_topic_details(self, title):
+        global health_topic_dict  # Access the global variable
+        topic = health_topic_dict.get(title, None)  # Retrieve the HealthTopic object
+
+        if topic is not None:
+            # Create a dialog to display the full summary in HTML format
+            dialog = QDialog(self)
+            dialog.setWindowTitle(title)
+            dialog.setGeometry(150, 150, 600, 400)
+
+            layout = QVBoxLayout(dialog)
+
+            # Create a QTextBrowser to display the full summary
+            text_browser = QTextBrowser(dialog)
+            text_browser.setReadOnly(True)  # Make it read-only
+            text_browser.setHtml(topic.full_summary)  # Set the HTML content
+
+            # Connect the anchorClicked signal to open links
+            text_browser.anchorClicked.connect(self.open_link)
+
+            layout.addWidget(text_browser)
+
+            # Create a close button
+            close_button = QPushButton('Close', dialog)
+            close_button.clicked.connect(dialog.accept)
+            layout.addWidget(close_button)
+
+            # Show the dialog
+            dialog.exec_()
         else:
-            # The application is not running in a bundle
-            file_path = os.path.join(os.path.dirname(__file__), file_name)
+            QMessageBox.information(self, title, "Description not found.")
 
-        print("Buscando en:", file_path)  # Debugging
+    def open_link(self, url: QUrl):
+        # Open the URL in the default web browser
+        webbrowser.open(url.toString())
 
-        try:
-            with open(file_path, 'r') as file:
-                file_content = file.read()
-                self.test_text.setHtml(file_content)  # Si lo lee como txt puro no se ve
-        except FileNotFoundError:
-            self.test_text.setText(f"File not found: {file_path}")
-        except Exception as e:
-            self.test_text.setText(f"Error reading file: {e}")
 
-        option1_layout.addWidget(self.test_text)
+    def parse_xml(self):
+        QMessageBox.information(self, 'Info', 'Parse XML button clicked!')
 
-        # Button to show a message
-        option1_button = QPushButton("Toca aquí")
-        option1_button.clicked.connect(self.show_message_1)
-        option1_button.setMaximumSize(300, 25)
-        option1_layout.addWidget(option1_button)
-
-        # Button to go back to the main screen
-        back_button1 = QPushButton("Volver")
-        back_button1.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(0))
-        back_button1.setMaximumSize(300, 25)
-        option1_layout.addWidget(back_button1)
-
-        self.stacked_widget.addWidget(option1)
-
-        # Opcion 2
-        
-        # Create the canvas with matplotlib
-        self.figure, self.ax = plt.subplots()
-        self.canvas = FigureCanvas(self.figure)
-
-        # Set up empty plot
-        self.initialize_plot()
-
-        # Create layout with an empty canvas
-        option2 = QWidget()
-        option2_layout = QVBoxLayout(option2)
-        option2_label = QLabel("Esta es la opción 2")
-        option2_label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        option2_layout.addWidget(option2_label)
-        option2_layout.addWidget(self.canvas)
-        option2.setLayout(option2_layout)
-
-        # Button to load the bar chart on the canvas
-        option2_button = QPushButton("Cargar datos al canvas")
-        option2_button.clicked.connect(self.plot_data1)
-        option2_layout.addWidget(option2_button)
-
-        # Button to clear the canvas
-        option2_button2 = QPushButton("Limpiar canvas")
-        option2_button2.clicked.connect(self.unplot_data1)
-        option2_layout.addWidget(option2_button2)
-
-        # Return to the main screen
-        back_button2 = QPushButton("Volver")
-        back_button2.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(0))
-        option2_layout.addWidget(back_button2)
-
-        self.stacked_widget.addWidget(option2)
-        
-    def show_message_1(self):
-        QMessageBox.information(self, "Mensaje", "Ha aparecido un mensaje salvaje!")
-
-    def initialize_plot(self):
-        self.ax.clear()
-        self.ax.set_xlabel('Base Stat Value')
-        self.ax.set_ylabel('Stat Category')
-        self.ax.set_xlim(0, 150)
-        self.ax.set_ylim(-1, 6)
-        self.ax.set_yticks(range(6))
-        self.ax.set_yticklabels(['HP', 'Attack', 'Defense', 'Sp. Attack', 'Sp. Defense', 'Speed'])
-        self.figure.tight_layout()
-        self.canvas.draw()
-    
-    def plot_data1(self):
-        self.ax.clear()
-
-        # Data Sylveon
-        stats = ['HP', 'Attack', 'Defense', 'Sp. Attack', 'Sp. Defense', 'Speed']
-        baseStats = [95, 65, 65, 110, 130, 60]
-        colors = ['#FF9999', '#FFCC99', '#99CCFF', '#FFCCFF', '#99FF99', '#CC99FF']
-
-        # Create axis data
-        self.ax.barh(stats, baseStats, color=colors)
-        self.ax.set_xlabel('Base Stat Value')
-        self.ax.set_ylabel('Stat Category')
-        self.ax.set_title('Sylveon Base Stats')
-        self.ax.set_xlim(0, 150)
-        self.figure.tight_layout()
-
-        # Refresh the plot
-        self.canvas.draw()
-
-    def unplot_data1(self):
-        self.ax.clear()
-        self.initialize_plot()
-        self.canvas.draw()
-
-    def open_link(self, url):
-        # Open the link
-        # TODO(anyone): Investigar si se pueden ver desde el mismo QT.
-        QDesktopServices.openUrl(QUrl(url.toString()))
+    def show_summary(self):
+        QMessageBox.information(self, 'Info', 'Show Summary button clicked!')
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
-    window = MainWindow()
-    window.setWindowTitle('App Prototipo Plexus')
-    window.show()
+    ex = MyApp()
+    ex.show()
     sys.exit(app.exec_())
