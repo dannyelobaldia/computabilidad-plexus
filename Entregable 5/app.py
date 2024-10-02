@@ -1017,7 +1017,7 @@ class MyApp(QWidget):
             # Prepare additional text content
             additional_text = f"""
             <h3>Details</h3>
-            <p><strong>Title:</strong> {topic.title}</p>
+            <p><strong>TLDR:</strong> {topic.meta_desc}</p>
             <p><strong>Date Created:</strong> {topic.date_created}</p>
             """
 
