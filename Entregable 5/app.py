@@ -919,6 +919,52 @@ for topic in health_topics:
 
 # TESTING AREA
 
+from collections import Counter
+
+site_info_dict = {}  # Dictionary to store site['info'] -> (count, set of unique titles)
+
+for topic in health_topics:
+    title = topic.data['title']
+    
+    if title:
+        # To prevent duplicate additions for the same topic, track which 'info' has already been processed
+        processed_infos = set()
+        
+        for site_entry in topic.data['site']:
+            site_info = site_entry.get('info', None)  # Get the 'info' from each site entry
+            
+            if site_info and site_info not in processed_infos:
+                processed_infos.add(site_info)  # Mark this 'info' as processed
+                
+                if site_info not in site_info_dict:
+                    # Initialize the entry with a counter and a set for unique titles
+                    site_info_dict[site_info] = (1, {title})  # Store only title in the set
+                else:
+                    # Increment the counter only if the title is not already in the set
+                    count, title_set = site_info_dict[site_info]
+                    
+                    if title not in title_set:  # Check if the title is already in the set
+                        title_set.add(title)  # Add the title to the set
+                        site_info_dict[site_info] = (count + 1, title_set)  # Update the dictionary entry
+
+    else:
+        print(f"HealthTopic {topic} has no title and was not added to the dictionary")
+
+# Now, create a Counter for site_info counts to find the most common ones
+site_info_counter = Counter()
+
+for site_info, (count, titles) in site_info_dict.items():
+    site_info_counter[site_info] = count  # Count how many unique titles correspond to each site_info
+
+# # Get the 20 most common site_info entries
+# top_20_site_info = site_info_counter.most_common(20)
+
+# # Print results
+# print("\nTop 20 Most Common Site Info Entries:")
+# for site_info, freq in top_20_site_info:
+#     print(f"Site Info: {site_info}, Count: {freq}")
+
+
 import sys
 from PyQt5.QtWidgets import (
     QApplication,
@@ -930,10 +976,16 @@ from PyQt5.QtWidgets import (
     QListWidget,
     QTextEdit,
     QTextBrowser,
+    QTreeWidget, 
+    QTreeWidgetItem,
 )
 
-from PyQt5.QtCore import QUrl
+from PyQt5.QtCore import QUrl, QTimer
 import webbrowser
+import matplotlib
+matplotlib.use('Qt5Agg')
+import matplotlib.pyplot as plt
+from collections import Counter
 
 class MyApp(QWidget):
     def __init__(self):
@@ -950,8 +1002,8 @@ class MyApp(QWidget):
         btn1 = QPushButton('Show Topics', self)
         btn1.clicked.connect(self.show_topics)
 
-        btn2 = QPushButton('Parse XML', self)
-        btn2.clicked.connect(self.parse_xml)
+        btn2 = QPushButton('Information Category Statistics', self)
+        btn2.clicked.connect(self.information_category_plot)
 
         btn3 = QPushButton('Show Summary', self)
         btn3.clicked.connect(self.show_summary)
@@ -994,6 +1046,13 @@ class MyApp(QWidget):
         # Connect item clicked signal to display the corresponding description
         list_widget.itemClicked.connect(lambda item: self.display_topic_details(item.text()))
 
+        # Create a back button
+        back_button = QPushButton('Back', dialog)
+        back_button.clicked.connect(dialog.reject)  # Close the dialog when clicked
+
+        # Add the back button to the layout
+        layout.addWidget(back_button)
+
         # Show the dialog
         dialog.exec_()
 
@@ -1023,8 +1082,9 @@ class MyApp(QWidget):
 
             # Handle the "also called" section
             if topic.also_called:
-                also_called_list = ', '.join(topic.also_called)
-                additional_text += f"<p><strong>Also Called:</strong> {also_called_list}</p>"
+                also_called_list_items = ''.join(f'<li>{item}</li>' for item in topic.also_called)
+                additional_text += f"<p><strong>Also Called:</strong></p><ul>{also_called_list_items}</ul>"
+
 
             # Handle the "other language reference"
             if topic.other_language:
@@ -1101,14 +1161,100 @@ class MyApp(QWidget):
 
             # Show the dialog
             dialog.exec_()
-        else:
-            QMessageBox.information(self, title, "Description not found.")
+        # else:
+        #     QMessageBox.information(self, title, "Description not found.")
 
     def open_link(self, url: QUrl):
         webbrowser.open(url.toString())
 
-    def parse_xml(self):
-        QMessageBox.information(self, 'Info', 'Parse XML button clicked!')
+    def information_category_plot(self):
+        global health_topic_dict, site_info_dict  # Ensure site_info_dict is accessible
+        
+        # Ensure site_info_dict is populated
+        if not site_info_dict:
+            print("No site info data available. Please run the data aggregation first.")
+            return
+    
+        # Create a Counter from site_info_dict to use for most_common
+        site_info_counter = Counter()
+        
+        # Convert site_info_dict to a Counter for easy access to most common items
+        for info, (count, titles) in site_info_dict.items():
+            site_info_counter[info] = count  # Use the count directly
+    
+        # Create the bar chart for top 20 'info' categories
+        top_20_infos = site_info_counter.most_common(20)  # Use the counter directly
+        if top_20_infos:
+            infos, counts = zip(*top_20_infos)  # Unpack only if there are items
+        else:
+            print("No data available for plotting.")
+            return
+    
+        # Create the figure and plot
+        plt.figure(figsize=(10, 6))
+        plt.barh(infos, counts, color='skyblue')
+        plt.xlabel('Count')
+        plt.title('Top 20 Most Common Info Categories')
+        plt.gca().invert_yaxis()  # Invert y-axis to display the most common at the top
+    
+        # Adjust layout to fit the window better
+        plt.tight_layout()
+        
+        # Show the plot without blocking execution
+        plt.show(block=False)  
+    
+        # Create a dialog to show all info and associated titles
+        dialog = QDialog(self)
+        dialog.setWindowTitle('All Info Categories')
+        dialog.setGeometry(150, 150, 600, 600)
+    
+        layout = QVBoxLayout(dialog)
+    
+        # Create a QTreeWidget to display site_info and its associated titles
+        tree_widget = QTreeWidget(dialog)
+        tree_widget.setHeaderLabel("Info Categories")
+    
+        # Populate the tree widget with sections for each info
+        for info, (count, titles) in site_info_dict.items():
+            # Create a parent item for each site_info
+            info_item = QTreeWidgetItem(tree_widget, [f"{info} (Count: {count})"])
+            
+            # Add titles as child items under their respective site_info
+            for title in titles:
+                title_item = QTreeWidgetItem(info_item, [title])  # Child item for title
+                info_item.addChild(title_item)  # Attach the title to the info_item
+    
+        # Connect item clicked signal to display topic details when a title is clicked
+        tree_widget.itemClicked.connect(lambda item, column: self.display_topic_details(item.text(column)))
+    
+        layout.addWidget(tree_widget)
+    
+        # Create a back button
+        back_button = QPushButton('Back', dialog)
+        back_button.clicked.connect(dialog.reject)  # Close the dialog when clicked
+        
+        # Add the back button to the layout
+        layout.addWidget(back_button)
+    
+        # Use a timer to close the plot when the dialog is closed
+        timer = QTimer()
+        timer.timeout.connect(lambda: self.check_dialog_closed(dialog))  # Check if the dialog is closed
+        timer.start(100)  # Check every 100 milliseconds
+    
+        dialog.exec_()
+    
+        timer.stop()  # Stop the timer after the dialog is closed
+        plt.close('all')  # Close all matplotlib figures
+    
+    def check_dialog_closed(self, dialog):
+        if not dialog.isVisible():  # Check if the dialog is closed
+            plt.close()  # Close the matplotlib figure
+
+
+    def on_info_item_clicked(self, text):
+        # Extract the title from the clicked list item
+        info, title = text.split(' -> ')
+        self.display_topic_details(title)
 
     def show_summary(self):
         QMessageBox.information(self, 'Info', 'Show Summary button clicked!')
