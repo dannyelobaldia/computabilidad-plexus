@@ -1011,7 +1011,7 @@ class MyApp(QWidget):
 
             # Create a QTextBrowser to display the full summary
             text_browser = QTextBrowser(dialog)
-            text_browser.setOpenExternalLinks(True) 
+            text_browser.setOpenExternalLinks(True)
             text_browser.setReadOnly(True)
 
             # Prepare additional text content
@@ -1037,21 +1037,57 @@ class MyApp(QWidget):
                     urls.append(url)
 
                 # Create a string for vernacular names and URLs
-                vernacular_names_str = ', '.join(vernacular_names)
+                #vernacular_names_str = ', '.join(vernacular_names)
                 urls_str = ', '.join(f'<a href="{url}">{name}</a>' for name, url in zip(vernacular_names, urls))
 
                 additional_text += f'<p><strong>Other Language:</strong> {urls_str}</p>'
             else:
                 additional_text += "<p><strong>Other Language:</strong> None</p>"
 
-            # Combine the additional text with the full summary
+            # Add Full Summary
             combined_html = f"""
             {additional_text}
             <h3>Full Summary</h3>
             {topic.full_summary}
             """
 
-            text_browser.setHtml(combined_html)  # Set the combined HTML content
+            # Handle the "primary institute" section
+            if topic.primary_institute:
+                for institute in topic.primary_institute:
+                    institute_url = institute.get('url', '#')
+                    institute_title = institute.get('title', 'N/A')
+                    combined_html += f'<p><strong>Primary Institute:</strong> <a href="{institute_url}">{institute_title}</a></p>'
+
+            # Handle the "related topics" section
+            if topic.related_topics:
+                combined_html += "<h3>Related Topic</h3>"
+                for related in topic.related_topics:
+                    related_url = related.get('url', '#')
+                    related_id = related.get('id', 'N/A')
+                    related_title = related.get('title', 'N/A')
+                    combined_html += f'<p><a href="{related_url}">{related_title}</a></p>'
+
+            combined_html += "<h3>Learn More</h3>"
+
+            # Handle the "site" section
+            if topic.site:
+                for site in topic.site:
+                    site_url = site.get('url', '#')
+                    site_title = site.get('title', 'N/A')
+                    site_info = site.get('info', 'N/A')
+                    site_org = site.get('org', 'N/A')
+                    site_desc = site.get('desc', 'N/A')
+
+                    
+                    site_info_html = f"<p><strong>Site Title:</strong> <a href='{site_url}'>{site_title}</a><br>"
+                    site_info_html += f"<strong>Information Category:</strong> {site_info}<br>"
+                    site_info_html += f"<strong>Organization:</strong> {site_org}<br>"
+                    site_info_html += f"<strong>Description:</strong> {site_desc}</p>" # Esto es como pdf, video, NIH, etc
+
+                    combined_html += site_info_html
+
+            # Set the combined HTML content
+            text_browser.setHtml(combined_html)
 
             # Connect the anchorClicked signal to open links
             text_browser.anchorClicked.connect(self.open_link)
@@ -1082,3 +1118,4 @@ if __name__ == '__main__':
     ex = MyApp()
     ex.show()
     sys.exit(app.exec_())
+    
