@@ -998,8 +998,8 @@ class MyApp(QWidget):
         dialog.exec_()
 
     def display_topic_details(self, title):
-        global health_topic_dict  # Access the global variable
-        topic = health_topic_dict.get(title, None)  # Retrieve the HealthTopic object
+        global health_topic_dict
+        topic = health_topic_dict.get(title, None)
 
         if topic is not None:
             # Create a dialog to display the full summary in HTML format
@@ -1012,8 +1012,46 @@ class MyApp(QWidget):
             # Create a QTextBrowser to display the full summary
             text_browser = QTextBrowser(dialog)
             text_browser.setOpenExternalLinks(True) 
-            text_browser.setReadOnly(True)  # Make it read-only
-            text_browser.setHtml(topic.full_summary)  # Set the HTML content
+            text_browser.setReadOnly(True)
+
+            # Prepare additional text content
+            additional_text = f"""
+            <h3>Details</h3>
+            <p><strong>Title:</strong> {topic.title}</p>
+            <p><strong>Date Created:</strong> {topic.date_created}</p>
+            """
+
+            # Handle the "also called" section
+            if topic.also_called:
+                also_called_list = ', '.join(topic.also_called)
+                additional_text += f"<p><strong>Also Called:</strong> {also_called_list}</p>"
+
+            # Handle the "other language reference"
+            if topic.other_language:
+                vernacular_names = []
+                urls = []
+                for lang in topic.other_language:
+                    vernacular_name = lang.get('language_tag', 'N/A')
+                    url = lang.get('url', '#')
+                    vernacular_names.append(vernacular_name)
+                    urls.append(url)
+
+                # Create a string for vernacular names and URLs
+                vernacular_names_str = ', '.join(vernacular_names)
+                urls_str = ', '.join(f'<a href="{url}">{name}</a>' for name, url in zip(vernacular_names, urls))
+
+                additional_text += f'<p><strong>Other Language:</strong> {urls_str}</p>'
+            else:
+                additional_text += "<p><strong>Other Language:</strong> None</p>"
+
+            # Combine the additional text with the full summary
+            combined_html = f"""
+            {additional_text}
+            <h3>Full Summary</h3>
+            {topic.full_summary}
+            """
+
+            text_browser.setHtml(combined_html)  # Set the combined HTML content
 
             # Connect the anchorClicked signal to open links
             text_browser.anchorClicked.connect(self.open_link)
