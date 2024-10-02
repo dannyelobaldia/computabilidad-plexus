@@ -1,3 +1,7 @@
+Para correrlo actualmente
+
+/usr/bin/python3 "/home/erick-sibaja/Desktop/tareas-programadas-plexus/Entregable 5/app.py"
+
 # Analizador léxico y sintáctico - Etapa IV
 
 ## Descripción
