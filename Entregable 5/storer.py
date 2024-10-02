@@ -1,0 +1,949 @@
+# Copyright Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> & Erick Sibaja <erick.sibaja@ucr.ac.cr>
+
+# ------------------------------------------------------------
+ # storer.py
+ #
+ # Parse a specific xml file
+ # Store specific terminal characters in a data structure
+ #
+ # Seems to not run on all PC
+ # FIX:
+ # import sys
+ # sys.setrecurionlimit(10**6)
+ # ------------------------------------------------------------
+import ply.lex as lex
+import ply.yacc as yacc
+
+healthTopicsTotal = 0
+healthTopicDate = None
+HealthTopicTime = None
+
+class HealthTopic:
+    def __init__(self, meta_desc=None, full_summary=None):
+        self.data = {
+            'meta_desc': meta_desc,
+            'full_summary': full_summary,
+            'title': None,
+            'id': None,
+            'date_created': None,
+            'url': None,
+            'language': None,
+            'also_called': [],
+            'groups': [],
+            'language_mt': [],
+            'descriptor': [],
+            'qualifier': [],
+            'other_language': [],
+            'primary_institute': [],
+            'see_reference': [],
+            'site': [],
+            'related_topics': []
+        }
+
+    def set_field(self, key, value):
+        if key in self.data:
+            self.data[key] = value
+        else:
+            raise KeyError(f"{key} no es un campo válido")
+
+    def add_also_called(self, alias):
+        self.data['also_called'].append(alias)
+
+    def add_group(self, group):
+        self.data['groups'].append(group)
+
+    def add_language_mt(self, language_mt):
+        self.data['language_mt'].append(language_mt)
+
+    def add_descriptor(self, descriptor):
+        self.data['descriptor'].append(descriptor)
+
+    def add_qualifier(self, qualifier):
+        self.data['qualifier'].append(qualifier)
+
+    def add_other_language(self, other_language):
+        self.data['other_language'].append(other_language)
+
+    def add_primary_institute(self, primary_institute):
+        self.data['primary_institute'].append(primary_institute)
+
+    def add_see_reference(self, see_reference):
+        self.data['see_reference'].append(see_reference)
+
+    def add_site(self, site):
+        self.data['site'].append(site)
+
+    def add_related_topics(self, related_topics):
+        self.data['related_topics'].append(related_topics)
+
+    def __getattr__(self, attr):
+        if attr in self.data:
+            return self.data[attr]
+        raise AttributeError(f"'HealthTopic' object has no attribute '{attr}'")
+
+    def __repr__(self):
+        return f"HealthTopic({self.data})"
+
+health_topics = []
+
+health_topic_dict = {}
+
+tokens = (
+    'XML_DECLARATION_OPEN',
+    'XML_DECLARATION_CLOSE',
+    'XML_VERSION',
+    'XML_VERSION_NUM',
+    'XML_ENCODING',
+    'XML_ENCODER',
+    'DOCTYPE',
+    'HT_DECLARATION_OPEN',
+    'HT_DECLARATION_CLOSE',
+    'HT_TOTAL',
+    'HT_DATE_GENERATED',
+    'HT_DATE',
+    'HT_TIME',
+    'DECLARATION_CLOSE',
+    'HEALTH_TOPIC_OPEN',
+    'HEALTH_TOPIC_CLOSE',
+    'META_DESC',
+    'TITLE',
+    'URL',
+    'WEB_PAGES',
+    'ID',
+    'NUMBER',
+    'LANGUAGE',
+    'DATE_CREATED',
+    'DATE',
+    'ALSO_CALLED_OPEN',
+    'ALSO_CALLED_CLOSE',
+    'FULL_SUMMARY_OPEN',
+    'FULL_SUMMARY_CLOSE',
+    'FULL_SUMMARY',
+    'GROUP_OPEN',
+    'GROUP_CLOSE',
+    'LANGUAGE_MT_OPEN',
+    'LANGUAGE_MT_CLOSE',
+    'MESH_HEADING_OPEN',
+    'MESH_HEADING_CLOSE',
+    'DESCRIPTOR_OPEN',
+    'DESCRIPTOR_ID',
+    'DESCRIPTOR_CLOSE',
+    'OTHER_LANGUAGE_OPEN',
+    'OL_VERNACULAR_NAME',
+    'OTHER_LANGUAGE_CLOSE',
+    'PRIMARY_INSTITUTE_OPEN',
+    'PRIMARY_INSTITUTE_CLOSE',
+    'SEE_REFERENCE_OPEN',
+    'SEE_REFERENCE_CLOSE',
+    'SITE_OPEN',
+    'LANGUAGE_M_URL',
+    'INFORMATION_CATEGORY_OPEN',
+    'INFORMATION_CATEGORY_CLOSE',
+    'ORGANIZATION_OPEN',
+    'ORGANIZATION_CLOSE',
+    'SITE_CLOSE',
+    'STANDARD_DESCRIPTION_OPEN',
+    'STANDARD_DESCRIPTION_CLOSE',
+    'RELATED_TOPIC_OPEN',
+    'RELATED_TOPIC_CLOSE',
+    'QUALIFIER_OPEN',
+    'QUALIFIER_ID',
+    'QUALIFIER_CLOSE',
+    'DATA',
+    'TEXT',
+)
+
+def t_XML_DECLARATION_OPEN(t): 
+    r'<\?xml'
+    return t
+
+def t_XML_DECLARATION_CLOSE(t):
+    r'\?>'
+    return t
+
+def t_XML_VERSION(t):
+    r'version='
+    return t
+
+def t_XML_VERSION_NUM(t):
+    r'"[0-9]\.[0-9]"'
+    return t
+
+def t_XML_ENCODING(t):
+    r'encoding='
+    return t
+
+def t_XML_ENCODER(t):
+    r'\"(UTF-8|UTF-16|UTF-32|ASCII|ISO-8859-1|ISO-8859-15|Windows-1252|Shift[ -]JIS|EUC-JP|GB(?:2312|K|18030)|Big5|KOI8-R|MacRoman|Cp1251|ISO-2022|Base64)\"'
+    return t
+
+def t_DOCTYPE(t):
+    r'<!DOCTYPE.*?>'
+    return t
+
+def t_HT_DECLARATION_OPEN(t):
+    r'<health\-topics'
+    return t
+
+def t_HT_DECLARATION_CLOSE(t):
+    r'</health-topics>'
+    return t
+
+def t_HT_TOTAL(t):
+    r'total='
+    return t
+
+def t_HT_DATE_GENERATED(t):
+    r'date\-generated='
+    return t
+
+def t_HT_DATE(t):
+    r'"(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/(19|20)\d{2}\s'
+    t.value = t.value[1:]
+    return t
+
+def t_HT_TIME(t):
+    r'(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]"'
+    t.value = t.value[:-1]
+    return t
+
+def t_DECLARATION_CLOSE(t):
+    r'>'
+    return t
+
+def t_HEALTH_TOPIC_OPEN(t):
+    r'<health-topic'
+    return t
+
+def t_HEALTH_TOPIC_CLOSE(t):
+    r'</health-topic>'
+    return t
+
+def t_META_DESC(t):
+    r'meta-desc='
+    return t
+
+def t_TITLE(t):
+    r'title='
+    return t
+
+def t_URL(t):
+    r'url='
+    return t
+
+def t_WEB_PAGES(t):
+    r'''\"https?:\S+\"
+    | \"https?:\/\/[^\"]+\"'''
+    url = t.value[1:-1]
+
+    if ',' in url:
+        url = url.split(',')[0]
+    
+    t.value = url
+    return t
+
+def t_ID(t):
+    r'(id=)|(ID=)'
+    return t
+
+def t_NUMBER(t):
+    r'\"\d+\"'
+    t.value = int(t.value[1:-1])
+    return t
+
+def t_LANGUAGE(t):
+    r'language='
+    return t
+
+def t_DATE_CREATED(t):
+    r'date-created='
+    return t
+
+def t_DATE(t):
+    r'\"(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/(19|20)\d{2}\"'
+    return t
+
+def t_ALSO_CALLED_OPEN(t):
+    r'<also-called>'
+    return t
+
+def t_ALSO_CALLED_CLOSE(t):
+    r'</also-called>'
+    return t
+
+def t_FULL_SUMMARY_OPEN(t):
+    r'<full-summary>'
+    return t
+
+def t_FULL_SUMMARY_CLOSE(t):
+    r'</full-summary>'
+    return t
+
+def t_FULL_SUMMARY(t):
+    r'(?<=<full-summary>)(.|\n)*?(?=</full-summary>)'
+    return t
+
+def t_DESCRIPTOR_ID(t):
+    r'"D[0-9]+"'
+    return t
+
+def t_GROUP_OPEN(t):
+    r'<group'
+    return t
+
+def t_GROUP_CLOSE(t):
+    r'</group>'
+    return t
+
+def t_LANGUAGE_MT_OPEN(t):
+    r'<language-mapped-topic'
+    return t
+
+def t_LANGUAGE_MT_CLOSE(t):
+    r'</language-mapped-topic>'
+    return t
+
+def t_MESH_HEADING_OPEN(t):
+    r'<mesh-heading>'
+    return t
+
+def t_MESH_HEADING_CLOSE(t):
+    r'</mesh-heading>'
+    return t
+
+def t_DESCRIPTOR_OPEN(t):
+    r'<descriptor'
+    return t
+    
+def t_DESCRIPTOR_CLOSE(t):
+    r'</descriptor>'
+    return t
+
+def t_OTHER_LANGUAGE_OPEN(t):
+    r'<other-language'
+    return t
+
+def t_OL_VERNACULAR_NAME(t):
+    r'vernacular-name='
+    return t
+
+def t_OTHER_LANGUAGE_CLOSE(t):
+    r'</other-language>'
+    return t
+
+def t_PRIMARY_INSTITUTE_OPEN(t):
+    r'<primary-institute'
+    return t
+
+def t_PRIMARY_INSTITUTE_CLOSE(t):
+    r'</primary-institute>'
+    return t
+
+def t_SEE_REFERENCE_OPEN(t):
+    r'<see-reference>'
+    return t
+
+def t_SEE_REFERENCE_CLOSE(t):
+    r'</see-reference>'
+    return t
+
+def t_SITE_OPEN(t):
+    r'<site'
+    return t
+
+def t_LANGUAGE_M_URL(t):
+    r'language-mapped-url=' 
+    return t
+
+def t_INFORMATION_CATEGORY_OPEN(t):
+    r'<information-category>'
+    return t
+
+def t_INFORMATION_CATEGORY_CLOSE(t):
+    r'</information-category>'
+    return t
+    
+def t_ORGANIZATION_OPEN(t):
+    r'<organization>'
+    return t
+
+def t_ORGANIZATION_CLOSE(t):
+    r'</organization>'
+    return t
+
+def t_STANDARD_DESCRIPTION_OPEN(t):
+    r'<standard-description>'
+    return t
+
+def t_STANDARD_DESCRIPTION_CLOSE(t):
+    r'</standard-description>'
+    return t
+
+def t_SITE_CLOSE(t):
+    r'</site>'
+    return t
+
+def t_RELATED_TOPIC_OPEN(t):
+    r'<related-topic'
+    return t
+
+def t_RELATED_TOPIC_CLOSE(t):
+    r'</related-topic>'
+    return t
+
+def t_QUALIFIER_OPEN(t):
+    r'<qualifier'
+    return t
+
+def t_QUALIFIER_ID(t):
+    r'"Q[0-9]+"'
+    return t
+
+def t_QUALIFIER_CLOSE(t):
+    r'</qualifier>'
+    return t
+
+def t_DATA(t):
+    r'"([^"]*)"'
+    t.value = t.value[1:-1]
+    return t
+
+t_TEXT = r'[^<>\n]+'
+
+def t_newline(t):
+     r'\n+'
+     t.lexer.lineno += len(t.value)
+
+t_ignore  = ' \t'
+
+def t_error(t):
+    print("Illegal character '%s'" % t.value[0])
+    t.lexer.skip(1)
+
+lexer = lex.lex()
+
+# PARSER
+
+# no se si esto esta haciendo algo
+precedence = (
+    ('left', 'TITLE', 'URL'),
+    ('left', 'LANGUAGE_M_URL'),
+    ('left', 'OL_VERNACULAR_NAME'),
+    ('left', 'INFORMATION_CATEGORY_OPEN', 'ORGANIZATION_OPEN', 'STANDARD_DESCRIPTION_OPEN')
+)
+
+# INICIAL
+def p_Valid_xml(t):
+    '''Valid_xml : Header Body'''
+    t[0] = ('Valid_xml', t[1], t[2])
+
+def p_Header(t):
+    '''Header : XML_DECLARATION_OPEN XML_VERSION Version XML_ENCODING Encoder XML_DECLARATION_CLOSE DOCTYPE'''
+    t[0] = ('Header', t[1], t[2], t[3], t[4], t[5], t[6], t[7])
+
+def p_Version(t):
+    '''Version : XML_VERSION_NUM'''
+    t[0] = (t[1])
+
+def p_Encoder(t):
+    '''Encoder : XML_ENCODER'''
+    t[0] = (t[1])
+
+def p_Body(t):
+    '''Body : HT_DECLARATION_OPEN HT_TOTAL NUMBER HT_DATE_GENERATED HT_DATE HT_TIME DECLARATION_CLOSE Health_topics HT_DECLARATION_CLOSE'''
+    global healthTopicsTotal, healthTopicDate, HealthTopicTime
+    healthTopicsTotal = t[3]
+    healthTopicDate = t[5]
+    HealthTopicTime = t[6]
+    t[0] = ('Body', t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8])
+
+def p_Health_topics(t):
+    '''Health_topics : Health_topic
+                     | Health_topic Health_topics'''
+    if len(t) == 2:
+        t[0] = ('Health_topics', t[1])
+    else:
+        t[0] = ('Health_topics', t[1], t[2])
+
+def p_Health_topic(t):
+    '''Health_topic : HEALTH_TOPIC_OPEN Meta_desc Called Full_summary Groups Language_map_topic Mesh_heading Other_language Primary_institute Related_topics See_reference Sites HEALTH_TOPIC_CLOSE'''
+    t[0] = ('Health_topic', t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9], t[10], t[11], t[12], t[13])
+
+def p_Called(t):
+    '''Called : Also_called
+    | Empty'''
+    t[0] = ('Called', t[1])
+
+def p_Meta_desc(t):
+    '''Meta_desc : META_DESC DATA Title_section Url_section Id_section Language_section Date_section DECLARATION_CLOSE'''
+    global HealthTopic
+    topic = HealthTopic(meta_desc=t[2])
+    topic.set_field('title', t[3][2])
+    topic.set_field('id', t[5][2])
+    topic.set_field('date_created', t[7][2])
+    topic.set_field('url', t[4][2])
+    topic.set_field('language', t[6][2])
+    health_topics.append(topic)
+
+    t[0] = ('Meta_desc', t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8])
+
+def p_Title_section(t):
+    '''Title_section : TITLE DATA'''
+    t[0] = ('Title_section', t[1], t[2])
+
+def p_Url_section(t):
+    '''Url_section : URL WEB_PAGES'''
+    t[0] = ('Url_section', t[1], t[2])
+
+def p_Id_section(t):
+    '''Id_section : ID NUMBER'''
+    t[0] = ('Id_section', t[1], t[2])
+
+def p_Language_section(t):
+    '''Language_section : LANGUAGE DATA'''
+    t[0] = ('Language_section', t[1], t[2])
+
+def p_Date_section(t):
+    '''Date_section : DATE_CREATED DATE'''
+    t[0] = ('Date_section', t[1], t[2])
+
+def p_Also_called(t):
+    '''Also_called : ALSO_CALLED_OPEN TEXT ALSO_CALLED_CLOSE
+                   | ALSO_CALLED_OPEN TEXT ALSO_CALLED_CLOSE Also_called'''
+    alias = t[2]
+    if len(t) == 4:
+        if health_topics:
+            health_topics[-1].add_also_called(alias)
+    elif len(t) == 5:
+        if health_topics:
+            health_topics[-1].add_also_called(alias)
+
+def p_Full_summary(t):
+    '''Full_summary : FULL_SUMMARY_OPEN FULL_SUMMARY FULL_SUMMARY_CLOSE'''
+    if health_topics:
+        full_summary_text = t[2]
+        health_topics[-1].set_field('full_summary', full_summary_text)
+
+
+def p_Groups(t):
+    '''Groups : Group
+              | Group Groups'''
+    if len(t) == 2:
+        t[0] = ('Groups', t[1])
+    else:
+        t[0] = ('Groups', t[1], t[2])
+
+def p_Group(t):
+    '''Group : GROUP_OPEN ID NUMBER URL WEB_PAGES DECLARATION_CLOSE TEXT GROUP_CLOSE'''
+
+    group_number = t[3]
+    group_url = t[5]
+    group_title = t[7]
+
+    group = {
+        'id': group_number,
+        'url' : group_url,
+        'title': group_title
+    }
+
+    if health_topics:
+        health_topics[-1].add_group(group)
+
+def p_Group2(t):
+    '''Group : GROUP_OPEN URL WEB_PAGES ID NUMBER DECLARATION_CLOSE TEXT GROUP_CLOSE'''
+
+    group_number = t[5]
+    group_url = t[3]
+    group_title = t[7]
+
+    group = {
+        'id': group_number,
+        'url' : group_url,
+        'title': group_title
+    }
+
+    if health_topics:
+        health_topics[-1].add_group(group)
+
+
+def p_Language_map_topic(t):
+    '''Language_map_topic : Language_mt Language_map_topic
+                          | Empty'''
+    if len(t) == 2:
+        t[0] = ('Language_map_topic', t[1])
+    else:
+        t[0] = ('Language_map_topic', t[1], t[2])
+
+def p_Language_mt(t):
+    '''Language_mt : LANGUAGE_MT_OPEN URL WEB_PAGES ID NUMBER LANGUAGE DATA DECLARATION_CLOSE TEXT LANGUAGE_MT_CLOSE'''
+    
+    lang_mt_url = t[3]
+    lang_mt_id = t[5]
+    lang_mt_language = t[7]
+    lang_mt_text = t[9]
+
+    language_mt = {
+        'url':lang_mt_url,
+        'id':lang_mt_id,
+        'language':lang_mt_language,
+        'title': lang_mt_text
+    }
+
+    if health_topics:
+        health_topics[-1].add_language_mt(language_mt)
+        
+
+
+def p_Mesh_heading(t):
+    '''Mesh_heading : MESH_HEADING_OPEN Descriptor MESH_HEADING_CLOSE Mesh_heading
+                    | MESH_HEADING_OPEN Descriptor Qualifier MESH_HEADING_CLOSE Mesh_heading
+                    | Empty'''
+
+    if len(t) == 5:
+        t[0] = ('Mesh_heading', t[1], t[2], t[3], t[4])
+    elif len(t) == 2:
+        t[0] = ('Mesh_heading', t[1])
+    else:
+        t[0] = ('Mesh_heading', t[1], t[2], t[3], t[4], t[5])
+
+def p_Descriptor(t):
+    '''Descriptor : DESCRIPTOR_OPEN ID DESCRIPTOR_ID DECLARATION_CLOSE TEXT DESCRIPTOR_CLOSE'''
+    
+    descriptor_id = t[3]
+    descriptor_text = t[5]
+
+    descriptor = {
+        'descriptor_id':descriptor_id,
+        'title':descriptor_text
+    }
+
+    if health_topics:
+        health_topics[-1].add_descriptor(descriptor)
+
+
+def p_Qualifier(t):
+    '''Qualifier : QUALIFIER_OPEN ID QUALIFIER_ID DECLARATION_CLOSE TEXT QUALIFIER_CLOSE'''
+    
+    qualifier_id = t[3]
+    qualifier_text = t[5]
+
+    qualifier = {
+        'qualifier_id':qualifier_id,
+        'title':qualifier_text
+    }
+
+    if health_topics:
+        health_topics[-1].add_qualifier(qualifier)
+
+
+def p_Other_language(t):
+    '''Other_language : OTHER_LANGUAGE_OPEN OL_VERNACULAR_NAME DATA URL WEB_PAGES DECLARATION_CLOSE TEXT OTHER_LANGUAGE_CLOSE Other_language'''
+    
+    other_language_vernacular = t[3]
+    other_language_url = t[5]
+    other_language_english_name = t[7]
+
+    other_language = {
+        'vernacular_name': other_language_vernacular,
+        'url': other_language_url,
+        'language_tag': other_language_english_name
+    }
+
+    if health_topics:
+        health_topics[-1].add_other_language(other_language)
+    
+def p_Other_language2(t):
+    '''Other_language : OTHER_LANGUAGE_OPEN URL WEB_PAGES OL_VERNACULAR_NAME DATA DECLARATION_CLOSE TEXT OTHER_LANGUAGE_CLOSE Other_language'''
+
+    other_language_url = t[3]
+    other_language_vernacular = t[5]
+    other_language_english_name = t[7]
+
+    other_language = {
+        'url':other_language_url,
+        'vernacular_name':other_language_vernacular,
+        'language_tag':other_language_english_name
+    }
+
+    if health_topics:
+        health_topics[-1].add_other_language(other_language)
+    
+def p_Other_language3(t):
+    '''Other_language : Empty'''
+
+def p_Primary_institute(t):
+    '''Primary_institute : PRIMARY_INSTITUTE_OPEN Primary_institute_attribute DECLARATION_CLOSE TEXT PRIMARY_INSTITUTE_CLOSE Primary_institute'''
+    
+    primary_institute_url = t[2][2]
+    primary_institute_title = t[4]
+
+    primary_institute = {
+        'url':primary_institute_url,
+        'title':primary_institute_title
+    }
+
+    if health_topics:
+        health_topics[-1].add_primary_institute(primary_institute)
+
+def p_Primary_institute2(t):
+    '''Primary_institute : Empty'''
+
+def p_Primary_institute_attribute(t):
+    '''Primary_institute_attribute : URL WEB_PAGES'''
+    t[0] = ('Primary_institute_attribute', t[1], t[2])
+
+def p_See_reference(t):
+    '''See_reference : SEE_REFERENCE_OPEN TEXT SEE_REFERENCE_CLOSE See_reference
+                     | Empty'''
+    if len(t) == 5:
+        see_reference_title = t[2]
+
+        if health_topics:
+            health_topics[-1].add_see_reference(see_reference_title)
+
+def p_Sites(t):
+    '''Sites : Site
+             | Site Sites'''
+    if len(t) == 2:
+        t[0] = ('Sites', t[1])
+    else:
+        t[0] = ('Sites', t[1], t[2])
+
+def p_Site(t):
+    '''Site : SITE_OPEN TITLE DATA URL WEB_PAGES LANGUAGE_M_URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
+    t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
+
+    site_title = t[3]
+    site_url = t [5]
+    site_map_url = t[7]
+
+    if (len(t[9]) != 1):
+        site_info = t[9][2]
+    else:
+        site_info = None
+    
+    if (len(t[10]) == 5):
+        site_org = t[10][2]
+    else:
+        site_org = None
+        
+    if (len(t[11]) == 5):
+        site_desc = t[11][2]
+    else:
+        site_desc = None
+
+    site = {
+        'title': site_title,
+        'url': site_url,
+        'map_url': site_map_url,
+        'info': site_info,
+        'org': site_org,
+        'desc': site_desc        
+    }
+
+    if health_topics:
+        health_topics[-1].add_site(site)
+
+def p_Site2(t):
+    '''Site : SITE_OPEN URL WEB_PAGES TITLE DATA LANGUAGE_M_URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
+    t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
+
+    site_title = t[5]
+    site_url = t [3]
+    site_map_url = t[7]
+    if (len(t[9]) != 1):
+        site_info = t[9][2]
+    else:
+        site_info = None
+
+    if (len(t[10]) == 5):
+        site_org = t[10][2]
+    else:
+        site_org = None
+        
+    if (len(t[11]) == 5):
+        site_desc = t[11][2]
+    else:
+        site_desc = None
+
+    site = {
+        'title': site_title,
+        'url': site_url,
+        'map_url': site_map_url,
+        'info': site_info,
+        'org': site_org,
+        'desc': site_desc        
+    }
+
+    if health_topics:
+        health_topics[-1].add_site(site)
+
+def p_Site3(t):
+    '''Site : SITE_OPEN TITLE DATA URL WEB_PAGES DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
+    t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
+
+    site_title = t[3]
+    site_url = t [5]
+    if (len(t[7]) != 1):
+        site_info = t[7][2]
+    else:
+        site_info = None
+
+    if (len(t[8]) == 5):
+        site_org = t[8][2]
+    else:
+        site_org = None
+        
+    if (len(t[9]) == 5):
+        site_desc = t[9][2]
+    else:
+        site_desc = None
+
+    site = {
+        'title': site_title,
+        'url': site_url,
+        'info': site_info,
+        'org': site_org,
+        'desc': site_desc        
+    }
+
+    if health_topics:
+        health_topics[-1].add_site(site)
+
+def p_Site4(t):
+    '''Site : SITE_OPEN URL WEB_PAGES TITLE DATA DECLARATION_CLOSE Info_category Organization Standard_desc SITE_CLOSE'''
+    t[0] = ('Site1', t[1], t[2], t[3], t[4], t[5])
+
+    site_title = t[5]
+    site_url = t [3]
+    if (len(t[7]) != 1):
+        site_info = t[7][2]
+    else:
+        site_info = None
+
+    if (len(t[8]) == 5):
+        site_org = t[8][2]
+    else:
+        site_org = None
+        
+    if (len(t[9]) == 5):
+        site_desc = t[9][2]
+    else:
+        site_desc = None
+
+    site = {
+        'title': site_title,
+        'url': site_url,
+        'info': site_info,
+        'org': site_org,
+        'desc': site_desc        
+    }
+
+    if health_topics:
+        health_topics[-1].add_site(site)
+
+def p_Info_category(t):
+    '''Info_category : INFORMATION_CATEGORY_OPEN TEXT INFORMATION_CATEGORY_CLOSE
+    | INFORMATION_CATEGORY_OPEN TEXT INFORMATION_CATEGORY_CLOSE Info_category'''
+    if len(t) == 4:
+        t[0] = ('Info_category', t[1], t[2], t[3])
+    else:
+        t[0] = ('Info_category', t[1], t[2], t[3], t[4])
+
+def p_Organization(t):
+    '''Organization : ORGANIZATION_OPEN TEXT ORGANIZATION_CLOSE Organization
+    | Empty'''
+    if len(t) == 2:
+        t[0] = ('Organization', t[1])
+    else:
+        t[0] = ('Organization', t[1], t[2], t[3], t[4])
+
+def p_Standard_desc(t):
+    '''Standard_desc : STANDARD_DESCRIPTION_OPEN TEXT STANDARD_DESCRIPTION_CLOSE Standard_desc
+    | Empty'''
+    if len(t) == 2:
+        t[0] = ('Standard_desc', t[1])
+    else:
+        t[0] = ('Standard_desc', t[1], t[2], t[3], t[4])
+
+def p_Related_topics(t):
+    '''Related_topics : RELATED_TOPIC_OPEN URL WEB_PAGES ID NUMBER DECLARATION_CLOSE TEXT RELATED_TOPIC_CLOSE Related_topics'''
+    related_topics_url = t[3]
+    related_topics_id = t[5]
+    related_topics_title = t[7]
+
+    related_topics = {
+        'url':related_topics_url,
+        'id':related_topics_id,
+        'title':related_topics_title
+    }
+
+    if health_topics:
+        health_topics[-1].add_related_topics(related_topics)
+    
+
+def p_Related_topics2(t):
+    '''Related_topics : Empty'''
+
+
+def p_Empty(t):
+    '''Empty :'''
+    t[0] = ('Empty')
+
+# ESTO NUNCA SIRVIO
+def p_error(p):
+    # La verdad se queda asi, no tengo idea de como hacerlo servir
+    print(f"Syntax error at token {p.type}, line {p.lineno}")
+
+parser = yacc.yacc()
+
+def parse_file(filename):
+    with open(filename, 'r') as file:
+        data = file.read()
+    result = parser.parse(data)
+
+parse_file('Entregable 5/mplus.xml')
+
+# TESTING AREA
+
+print('Health Topic Total', healthTopicsTotal)
+print('Health Topic Date Created',healthTopicDate)
+print('Health Topic Time Created',HealthTopicTime)
+
+if health_topics:
+    topic = health_topics[0]
+    print("Meta Description:", topic.meta_desc)
+    print("Title:", topic.title)
+    print("ID:", topic.id)
+    print("Date Created:", topic.date_created)
+    print("URL:", topic.url)
+    print("Language:", topic.language)
+    print("Also Called:", topic.also_called)
+    print("Full Summary:", topic.full_summary)
+    print("Groups:", topic.groups)
+    print("Groups ID:", topic.groups[0]['id'])
+    print("Language_mt:", topic.language_mt)
+    print("Descriptor:", topic.descriptor)
+    print("Qualifier:", topic.qualifier)
+    print("Other_language:", topic.other_language)
+    print("Primary Institute:", topic.primary_institute)
+    print("See_Reference:", topic.see_reference)
+    print("Site:", topic.site)
+    print("Related Topic:", topic.related_topics)
+else:
+    print("No hay Health Topics disponibles.")
+
+print("Hay un total de ", len(health_topics), " Health Topics")
+
+for topic in health_topics:
+    title = topic.title
+    if title:
+        health_topic_dict[title] = topic
+    else:
+        print(f"HealthTopic {topic} has no title and was not added to the dictionary")
+
+print("\n\n\n")
+print(health_topic_dict["Men's Health"].full_summary)
+
+# for title in health_topic_dict:
+#     print(title)
