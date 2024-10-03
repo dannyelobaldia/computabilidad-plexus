@@ -11,6 +11,7 @@
  # import sys
  # sys.setrecurionlimit(10**6)
  # ------------------------------------------------------------
+import random
 import ply.lex as lex
 import ply.yacc as yacc
 
@@ -908,7 +909,7 @@ def parse_file(filename):
         data = file.read()
     result = parser.parse(data)
 
-parse_file('Entregable 5/mplus.xml')
+parse_file('mplus.xml')
 
 for topic in health_topics:
     title = topic.title
@@ -1005,8 +1006,8 @@ class MyApp(QWidget):
         btn2 = QPushButton('Information Category Statistics', self)
         btn2.clicked.connect(self.information_category_plot)
 
-        btn3 = QPushButton('Show Summary', self)
-        btn3.clicked.connect(self.show_summary)
+        btn3 = QPushButton('I\'m Feeling Lucky', self)
+        btn3.clicked.connect(self.select_random_item)
 
         btn4 = QPushButton('Exit', self)
         btn4.clicked.connect(self.close)
@@ -1255,6 +1256,21 @@ class MyApp(QWidget):
         # Extract the title from the clicked list item
         info, title = text.split(' -> ')
         self.display_topic_details(title)
+
+    import random
+
+    def select_random_item(self, text):
+        global health_topic_dict
+
+        # Check the number of topics
+        if not health_topic_dict:
+            QMessageBox.information(self, 'Health Topics', 'No titles available.')
+            return
+        
+        random_title = random.choice(list(health_topic_dict.keys()))
+
+        self.display_topic_details(random_title)
+
 
     def show_summary(self):
         QMessageBox.information(self, 'Info', 'Show Summary button clicked!')
