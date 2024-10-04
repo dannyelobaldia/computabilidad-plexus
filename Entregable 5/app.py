@@ -11,9 +11,25 @@
  # import sys
  # sys.setrecurionlimit(10**6)
  # ------------------------------------------------------------
+import sys
 import random
+import re
+from collections import Counter
+import webbrowser
+
+import matplotlib
+matplotlib.use('Qt5Agg')
+import matplotlib.pyplot as plt
+from bs4 import BeautifulSoup
 import ply.lex as lex
 import ply.yacc as yacc
+
+from PyQt5.QtCore import Qt, QUrl, QTimer
+from PyQt5.QtGui import QCursor, QFont
+from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, 
+                             QLineEdit, QPushButton, QMessageBox, QDialog,
+                             QListWidget, QTextEdit, QTextBrowser, QScrollArea,
+                             QTreeWidget, QTreeWidgetItem, QSizePolicy)
 
 healthTopicsTotal = 0
 healthTopicDate = None
@@ -965,29 +981,6 @@ for site_info, (count, titles) in site_info_dict.items():
 # for site_info, freq in top_20_site_info:
 #     print(f"Site Info: {site_info}, Count: {freq}")
 
-
-import sys
-from PyQt5.QtWidgets import (
-    QApplication,
-    QWidget,
-    QVBoxLayout,
-    QPushButton,
-    QMessageBox,
-    QDialog,
-    QListWidget,
-    QTextEdit,
-    QTextBrowser,
-    QTreeWidget, 
-    QTreeWidgetItem,
-)
-
-from PyQt5.QtCore import QUrl, QTimer
-import webbrowser
-import matplotlib
-matplotlib.use('Qt5Agg')
-import matplotlib.pyplot as plt
-from collections import Counter
-
 class MyApp(QWidget):
     def __init__(self):
         super().__init__()
@@ -999,6 +992,13 @@ class MyApp(QWidget):
 
         layout = QVBoxLayout()
 
+        self.total_label = QLabel(f"Total Health Topics: {healthTopicsTotal}", self)
+        self.date_label = QLabel(f"Date & time: {healthTopicDate}  {HealthTopicTime}", self)
+
+        # Add labels to layout
+        layout.addWidget(self.total_label)
+        layout.addWidget(self.date_label)
+
         # Create buttons
         btn1 = QPushButton('Show Topics', self)
         btn1.clicked.connect(self.show_topics)
@@ -1006,13 +1006,17 @@ class MyApp(QWidget):
         btn2 = QPushButton('Information Category Statistics', self)
         btn2.clicked.connect(self.information_category_plot)
 
-        btn3 = QPushButton('I\'m Feeling Lucky', self)
+        btn3 = QPushButton('Random result (I\'m feeling lucky)', self)
         btn3.clicked.connect(self.select_random_item)
 
         btn4 = QPushButton('Exit', self)
         btn4.clicked.connect(self.close)
 
+        btn5 = QPushButton('Search bar', self)
+        btn5.clicked.connect(self.search_dialog)
+
         # Add buttons to layout
+        layout.addWidget(btn5)
         layout.addWidget(btn1)
         layout.addWidget(btn2)
         layout.addWidget(btn3)
@@ -1251,13 +1255,10 @@ class MyApp(QWidget):
         if not dialog.isVisible():  # Check if the dialog is closed
             plt.close()  # Close the matplotlib figure
 
-
     def on_info_item_clicked(self, text):
         # Extract the title from the clicked list item
         info, title = text.split(' -> ')
         self.display_topic_details(title)
-
-    import random
 
     def select_random_item(self, text):
         global health_topic_dict
@@ -1271,9 +1272,210 @@ class MyApp(QWidget):
 
         self.display_topic_details(random_title)
 
+    def search_dialog(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Search Dialog")
 
-    def show_summary(self):
-        QMessageBox.information(self, 'Info', 'Show Summary button clicked!')
+        # Size the dialog window (DIALOGS EXPAND WEIRDLY)
+        dialog.setMinimumSize(500, 600)
+        dialog.setMaximumSize(1600, 1200)
+
+        # Spacing
+        dialog_layout = QVBoxLayout(dialog)
+        dialog_layout.setContentsMargins(10, 10, 10, 10)
+        dialog_layout.setSpacing(10)
+
+        search_bar = QLineEdit(dialog)
+        search_bar.setPlaceholderText("Enter search query...")
+        search_bar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        # Results found label
+        results_count_label = QLabel("Results found: 0", dialog)
+        results_count_label.setFont(QFont("Arial", 11))
+
+        # Scroll area
+        scroll_area = QScrollArea(dialog)
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setMinimumHeight(200)
+
+        # Results
+        results_widget = QWidget()
+        results_layout = QVBoxLayout(results_widget)
+
+        scroll_area.setWidget(results_widget)
+
+        # Search box
+        dialog_layout.addWidget(QLabel("Search:"))
+        dialog_layout.addWidget(search_bar)
+        dialog_layout.addWidget(results_count_label)
+        dialog_layout.addWidget(scroll_area) 
+
+        # Exit
+        close_button = QPushButton("Close", dialog)
+        close_button.clicked.connect(dialog.accept)
+        dialog_layout.addWidget(close_button)
+
+        # Debouncing (control updates)
+        search_timer = QTimer(dialog)
+        search_timer.setInterval(1000)
+        search_timer.setSingleShot(True)
+
+        def on_text_change():
+            search_timer.start()
+
+        def perform_search():
+            query = search_bar.text().strip()
+            for i in reversed(range(results_layout.count())):
+                widget = results_layout.itemAt(i).widget()
+                if widget is not None:
+                    widget.deleteLater()
+
+            if query:
+                results = self.search_in_dictionary(query)
+                num_results = len(results)
+                results_count_label.setText(f"Results found: {num_results}")
+
+                if results:
+                    for key, match in results.items():
+                        if match:
+                            clean_match = match.strip()
+                            snippet = self.get_snippet(query, clean_match).strip()
+                            highlighted_text = self.highlight_query(query, snippet)
+
+                            if snippet == "":
+                                for idx in [0, 10]:
+                                    snippet = self.get_snippet(query, clean_match, 4 - idx, 10 + idx).strip()
+                                    if snippet != "":
+                                        break
+
+                            # Labels to display results
+                            result_label = QLabel(f"<b>{key}:</b> {highlighted_text}", dialog)
+                            result_label.setOpenExternalLinks(True)
+                            result_label.setTextFormat(Qt.RichText)
+                            result_label.setTextInteractionFlags(Qt.TextBrowserInteraction)
+                            result_label.setCursor(QCursor(Qt.PointingHandCursor))
+
+                            #font
+                            font = result_label.font()
+                            font.setPointSize(12) 
+                            result_label.setFont(font)
+
+                            # Label style, can be changed later
+                            result_label.setStyleSheet("""
+                                QLabel {
+                                    border: 1px solid #ccc;  /* Light gray border */
+                                    border-radius: 5px;      /* Rounded corners */
+                                    padding: 10px;           /* Padding inside the label */
+                                    margin: 5px;             /* Space between labels */
+                                    background-color: #f9f9f9; /* Light background color */
+                                }
+                            """)
+
+                            # Connect
+                            result_label.mousePressEvent = lambda event, k=key: self.on_label_clicked(k)
+
+                            results_layout.addWidget(result_label)
+
+                    results_layout.addStretch()
+                else:
+                    no_results_label = QLabel("<i>No results found.</i>", dialog)
+                    no_results_label.setFont(QFont("Arial", 12))
+                    results_layout.addWidget(no_results_label)
+            else:
+                results_count_label.setText("Results found: 0")
+
+        search_bar.textChanged.connect(on_text_change)
+        search_timer.timeout.connect(perform_search)
+
+        dialog.setLayout(dialog_layout)
+        dialog.exec_()
+
+    def on_label_clicked(self, key):
+        # Clickable labels to display topic details 
+        self.display_topic_details(key)
+
+    # Function to get snippet around the match
+    def get_snippet(self, query, text, words_before=4, words_after=10):
+        # Delete html tags to not show them in results
+        soup = BeautifulSoup(text, "html.parser")
+        clean_text = soup.get_text()
+        
+        # Prepare text
+        clean_text = re.sub(r'\s+', ' ', clean_text)
+        clean_text = clean_text.strip()
+        
+        # Matching pattern based on query
+        pattern = r'\b' + re.escape(query) + r'\b'
+        match = re.search(pattern, clean_text, re.IGNORECASE)
+
+        # If no match with strict boundaries, try without word boundaries
+        if not match:
+            pattern = re.escape(query)  # Match query anywhere, no boundaries
+            match = re.search(pattern, text, re.IGNORECASE)  # Relax text boundaries (dangerous)
+
+        # Not found
+        if not match:
+            return ""
+        
+        words = re.split(r'\s+', clean_text)
+        
+        start_word_index = len(re.split(r'\s+', clean_text[:match.start()]))
+        end_word_index = min(len(words), start_word_index + words_after + 1)
+        start_idx = max(0, start_word_index - words_before)
+
+        snippet = ' '.join(words[start_idx:end_word_index])
+        return snippet
+
+    # Highlight matched result, visual effect
+    def highlight_query(self, query, text):
+        pattern = re.escape(query)
+        highlighted_text = re.sub(pattern, lambda m: f"<span style='background-color: yellow; color: black;'>{m.group(0)}</span>", text, flags=re.IGNORECASE)
+        return highlighted_text
+
+    # Search function
+    def search_in_dictionary(self, query):
+        global health_topic_dict
+        
+        results = {}
+        pattern = re.compile(re.escape(query), re.IGNORECASE)
+
+        # Iterate over the dictionary to check for matches
+        for title, topic in health_topic_dict.items():
+            match_found = None
+            
+            # Check if the query matches the title
+            if pattern.search(title):
+                match_found = topic.title
+            
+            # Check if the query matches the meta description
+            if not match_found and pattern.search(topic.meta_desc):
+                match_found = topic.meta_desc
+            
+            # Check if the query matches in the "also called" field (if available)
+            if not match_found and topic.also_called:
+                for alias in topic.also_called:
+                    if pattern.search(alias):
+                        match_found = alias
+                        break
+            
+            # Check if the query matches the full summary
+            if not match_found and pattern.search(topic.full_summary):
+                match_found = topic.full_summary
+
+            # Check if the query matches the site titles
+            if not match_found and topic.site:
+                for site_title in topic.site:
+                    site_title_text = site_title.get('title', '')
+                    if pattern.search(site_title_text):
+                        match_found = site_title_text
+                        break
+            
+            # If a match was found, add it to the results
+            if match_found:
+                if match_found != " ":
+                    results[title] = match_found
+
+        return results
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
