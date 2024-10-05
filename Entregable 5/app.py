@@ -25,11 +25,11 @@ import ply.lex as lex
 import ply.yacc as yacc
 
 from PyQt5.QtCore import Qt, QUrl, QTimer
-from PyQt5.QtGui import QCursor, QFont
+from PyQt5.QtGui import QCursor, QFont, QTextCursor
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, 
                              QLineEdit, QPushButton, QMessageBox, QDialog,
                              QListWidget, QTextEdit, QTextBrowser, QScrollArea,
-                             QTreeWidget, QTreeWidgetItem, QSizePolicy)
+                             QTreeWidget, QTreeWidgetItem, QSizePolicy, QHBoxLayout)
 
 healthTopicsTotal = 0
 healthTopicDate = None
@@ -938,7 +938,7 @@ for topic in health_topics:
 
 from collections import Counter
 
-site_info_dict = {}  # Dictionary to store site['info'] -> (count, set of unique titles)
+site_info_dict = {}
 
 for topic in health_topics:
     title = topic.data['title']
@@ -948,21 +948,21 @@ for topic in health_topics:
         processed_infos = set()
         
         for site_entry in topic.data['site']:
-            site_info = site_entry.get('info', None)  # Get the 'info' from each site entry
+            site_info = site_entry.get('info', None)
             
             if site_info and site_info not in processed_infos:
-                processed_infos.add(site_info)  # Mark this 'info' as processed
+                processed_infos.add(site_info)
                 
                 if site_info not in site_info_dict:
                     # Initialize the entry with a counter and a set for unique titles
-                    site_info_dict[site_info] = (1, {title})  # Store only title in the set
+                    site_info_dict[site_info] = (1, {title})
                 else:
                     # Increment the counter only if the title is not already in the set
                     count, title_set = site_info_dict[site_info]
                     
-                    if title not in title_set:  # Check if the title is already in the set
-                        title_set.add(title)  # Add the title to the set
-                        site_info_dict[site_info] = (count + 1, title_set)  # Update the dictionary entry
+                    if title not in title_set:
+                        title_set.add(title)
+                        site_info_dict[site_info] = (count + 1, title_set)
 
     else:
         print(f"HealthTopic {topic} has no title and was not added to the dictionary")
@@ -971,15 +971,7 @@ for topic in health_topics:
 site_info_counter = Counter()
 
 for site_info, (count, titles) in site_info_dict.items():
-    site_info_counter[site_info] = count  # Count how many unique titles correspond to each site_info
-
-# # Get the 20 most common site_info entries
-# top_20_site_info = site_info_counter.most_common(20)
-
-# # Print results
-# print("\nTop 20 Most Common Site Info Entries:")
-# for site_info, freq in top_20_site_info:
-#     print(f"Site Info: {site_info}, Count: {freq}")
+    site_info_counter[site_info] = count
 
 class MyApp(QWidget):
     def __init__(self):
@@ -1064,33 +1056,32 @@ class MyApp(QWidget):
     def display_topic_details(self, title):
         global health_topic_dict
         topic = health_topic_dict.get(title, None)
-
+    
         if topic is not None:
             # Create a dialog to display the full summary in HTML format
             dialog = QDialog(self)
             dialog.setWindowTitle(title)
             dialog.setGeometry(150, 150, 600, 400)
-
+    
             layout = QVBoxLayout(dialog)
-
+    
             # Create a QTextBrowser to display the full summary
             text_browser = QTextBrowser(dialog)
             text_browser.setOpenExternalLinks(True)
             text_browser.setReadOnly(True)
-
+    
             # Prepare additional text content
             additional_text = f"""
             <h3>Details</h3>
             <p><strong>TLDR:</strong> {topic.meta_desc}</p>
             <p><strong>Date Created:</strong> {topic.date_created}</p>
             """
-
+    
             # Handle the "also called" section
             if topic.also_called:
                 also_called_list_items = ''.join(f'<li>{item}</li>' for item in topic.also_called)
                 additional_text += f"<p><strong>Also Called:</strong></p><ul>{also_called_list_items}</ul>"
-
-
+    
             # Handle the "other language reference"
             if topic.other_language:
                 vernacular_names = []
@@ -1100,40 +1091,36 @@ class MyApp(QWidget):
                     url = lang.get('url', '#')
                     vernacular_names.append(vernacular_name)
                     urls.append(url)
-
-                # Create a string for vernacular names and URLs
-                #vernacular_names_str = ', '.join(vernacular_names)
+    
                 urls_str = ', '.join(f'<a href="{url}">{name}</a>' for name, url in zip(vernacular_names, urls))
-
                 additional_text += f'<p><strong>Other Language:</strong> {urls_str}</p>'
             else:
                 additional_text += "<p><strong>Other Language:</strong> None</p>"
-
+    
             # Add Full Summary
             combined_html = f"""
             {additional_text}
             <h3>Full Summary</h3>
             {topic.full_summary}
             """
-
+    
             # Handle the "primary institute" section
             if topic.primary_institute:
                 for institute in topic.primary_institute:
                     institute_url = institute.get('url', '#')
                     institute_title = institute.get('title', 'N/A')
                     combined_html += f'<p><strong>Primary Institute:</strong> <a href="{institute_url}">{institute_title}</a></p>'
-
+    
             # Handle the "related topics" section
             if topic.related_topics:
                 combined_html += "<h3>Related Topic</h3>"
                 for related in topic.related_topics:
                     related_url = related.get('url', '#')
-                    related_id = related.get('id', 'N/A')
                     related_title = related.get('title', 'N/A')
                     combined_html += f'<p><a href="{related_url}">{related_title}</a></p>'
-
+    
             combined_html += "<h3>Learn More</h3>"
-
+    
             # Handle the "site" section
             if topic.site:
                 for site in topic.site:
@@ -1142,32 +1129,52 @@ class MyApp(QWidget):
                     site_info = site.get('info', 'N/A')
                     site_org = site.get('org', 'N/A')
                     site_desc = site.get('desc', 'N/A')
-
-                    
+    
                     site_info_html = f"<p><strong>Site Title:</strong> <a href='{site_url}'>{site_title}</a><br>"
                     site_info_html += f"<strong>Information Category:</strong> {site_info}<br>"
                     site_info_html += f"<strong>Organization:</strong> {site_org}<br>"
-                    site_info_html += f"<strong>Description:</strong> {site_desc}</p>" # Esto es como pdf, video, NIH, etc
-
+                    site_info_html += f"<strong>Description:</strong> {site_desc}</p>"
+    
                     combined_html += site_info_html
-
+    
             # Set the combined HTML content
             text_browser.setHtml(combined_html)
+    
+            # Search field and button
+            search_layout = QHBoxLayout()
+            search_field = QLineEdit(dialog)
+            search_button = QPushButton('Search', dialog)
+    
+            search_layout.addWidget(search_field)
+            search_layout.addWidget(search_button)
+            layout.addLayout(search_layout)
+    
+            # Define the search function
+            def search_in_text():
+                search_text = search_field.text()
+                if not text_browser.find(search_text):
+                    # If not found, move cursor to the beginning and search again
+                    cursor = text_browser.textCursor()
+                    cursor.movePosition(QTextCursor.Start)
+                    text_browser.setTextCursor(cursor)
+                    # Search again from the beginning
+                    text_browser.find(search_text)
 
+    
+            # Connect search button to the function
+            search_button.clicked.connect(search_in_text)
+    
             # Connect the anchorClicked signal to open links
             text_browser.anchorClicked.connect(self.open_link)
-
+    
             layout.addWidget(text_browser)
-
-            # Create a close button
+    
             close_button = QPushButton('Close', dialog)
             close_button.clicked.connect(dialog.accept)
             layout.addWidget(close_button)
-
-            # Show the dialog
+    
             dialog.exec_()
-        # else:
-        #     QMessageBox.information(self, title, "Description not found.")
+
 
     def open_link(self, url: QUrl):
         webbrowser.open(url.toString())
@@ -1185,12 +1192,12 @@ class MyApp(QWidget):
         
         # Convert site_info_dict to a Counter for easy access to most common items
         for info, (count, titles) in site_info_dict.items():
-            site_info_counter[info] = count  # Use the count directly
+            site_info_counter[info] = count
     
         # Create the bar chart for top 20 'info' categories
-        top_20_infos = site_info_counter.most_common(20)  # Use the counter directly
+        top_20_infos = site_info_counter.most_common(20)
         if top_20_infos:
-            infos, counts = zip(*top_20_infos)  # Unpack only if there are items
+            infos, counts = zip(*top_20_infos)
         else:
             print("No data available for plotting.")
             return
@@ -1200,7 +1207,7 @@ class MyApp(QWidget):
         plt.barh(infos, counts, color='skyblue')
         plt.xlabel('Count')
         plt.title('Top 20 Most Common Info Categories')
-        plt.gca().invert_yaxis()  # Invert y-axis to display the most common at the top
+        plt.gca().invert_yaxis()
     
         # Adjust layout to fit the window better
         plt.tight_layout()
@@ -1226,8 +1233,8 @@ class MyApp(QWidget):
             
             # Add titles as child items under their respective site_info
             for title in titles:
-                title_item = QTreeWidgetItem(info_item, [title])  # Child item for title
-                info_item.addChild(title_item)  # Attach the title to the info_item
+                title_item = QTreeWidgetItem(info_item, [title])
+                info_item.addChild(title_item)
     
         # Connect item clicked signal to display topic details when a title is clicked
         tree_widget.itemClicked.connect(lambda item, column: self.display_topic_details(item.text(column)))
@@ -1236,24 +1243,24 @@ class MyApp(QWidget):
     
         # Create a back button
         back_button = QPushButton('Back', dialog)
-        back_button.clicked.connect(dialog.reject)  # Close the dialog when clicked
+        back_button.clicked.connect(dialog.reject)
         
         # Add the back button to the layout
         layout.addWidget(back_button)
     
         # Use a timer to close the plot when the dialog is closed
         timer = QTimer()
-        timer.timeout.connect(lambda: self.check_dialog_closed(dialog))  # Check if the dialog is closed
-        timer.start(100)  # Check every 100 milliseconds
+        timer.timeout.connect(lambda: self.check_dialog_closed(dialog))
+        timer.start(100)
     
         dialog.exec_()
     
-        timer.stop()  # Stop the timer after the dialog is closed
-        plt.close('all')  # Close all matplotlib figures
+        timer.stop()
+        plt.close('all')
     
     def check_dialog_closed(self, dialog):
-        if not dialog.isVisible():  # Check if the dialog is closed
-            plt.close()  # Close the matplotlib figure
+        if not dialog.isVisible():
+            plt.close()
 
     def on_info_item_clicked(self, text):
         # Extract the title from the clicked list item
