@@ -41,7 +41,7 @@ python -m pip install ply
 python -m pip install beautifulsoup4
 ```
 
-Es posible que necesite instalar algunas dependencias de *QT* o de *matplotlib* y para eso puede realizar los siguientes comandos en la terminalÑ
+Es posible que necesite instalar algunas dependencias de *QT* o de *matplotlib* y para eso puede realizar los siguientes comandos en la terminal:
 
 ``` bash
 pip install PyQt5
