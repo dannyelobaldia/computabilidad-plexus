@@ -1,10 +1,13 @@
 # Copyright Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> & Erick Sibaja <erick.sibaja@ucr.ac.cr>
 
 # ------------------------------------------------------------
- # storer.py
+ # app.py
  #
- # Parse a specific xml file
- # Store specific terminal characters in a data structure
+ # Full app that parses a specific kind of xml and
+ # displays the data in various ways. Has a plot
+ # that searches via info category, a title search
+ # a random search, a Google at home and an in-text
+ # search.
  #
  # Seems to not run on all PC
  # FIX:
@@ -20,15 +23,16 @@ import webbrowser
 import matplotlib
 matplotlib.use('Qt5Agg')
 import matplotlib.pyplot as plt
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from bs4 import BeautifulSoup
 import ply.lex as lex
 import ply.yacc as yacc
 
-from PyQt5.QtCore import Qt, QUrl, QTimer
-from PyQt5.QtGui import QCursor, QFont, QTextCursor
+from PyQt5.QtCore import Qt, QUrl, QTimer, QSize
+from PyQt5.QtGui import QCursor, QFont, QTextCursor, QIcon
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, 
                              QLineEdit, QPushButton, QMessageBox, QDialog,
-                             QListWidget, QTextEdit, QTextBrowser, QScrollArea,
+                             QListWidget, QTextBrowser, QScrollArea,
                              QTreeWidget, QTreeWidgetItem, QSizePolicy, QHBoxLayout)
 
 healthTopicsTotal = 0
@@ -980,9 +984,30 @@ class MyApp(QWidget):
 
     def initUI(self):
         self.setWindowTitle('Health Topics Parser')
-        self.setGeometry(100, 100, 300, 200)
+        self.setGeometry(100, 100, 300, 300)
+
+        self.setStyleSheet("""
+            QLabel {
+                font-size: 14px;
+                color: #333;
+            }
+            QPushButton {
+                background-color: #93D296;/*#cdd293;*//*#4CAF50;*/ /* Green */
+                color: black;
+                border: none;
+                padding: 10px 15px;
+                border-radius: 5px;
+                font-size: 14px;
+                /*font-weight: bold;*/
+                margin: 5px 0;
+            }
+            QPushButton:hover {
+                background-color: #45a049; /* Darker green */
+            }
+        """)
 
         layout = QVBoxLayout()
+        layout.setSpacing(10)
 
         self.total_label = QLabel(f"Total Health Topics: {healthTopicsTotal}", self)
         self.date_label = QLabel(f"Date & time: {healthTopicDate}  {HealthTopicTime}", self)
@@ -991,20 +1016,30 @@ class MyApp(QWidget):
         layout.addWidget(self.total_label)
         layout.addWidget(self.date_label)
 
-        # Create buttons
+        # Create buttons with icons
         btn1 = QPushButton('Show Topics', self)
+        btn1.setIcon(QIcon('icons/show.png'))
+        btn1.setIconSize(QSize(24, 24))
         btn1.clicked.connect(self.show_topics)
 
         btn2 = QPushButton('Information Category Statistics', self)
+        btn2.setIcon(QIcon('icons/stats.png'))
+        btn2.setIconSize(QSize(24, 24))
         btn2.clicked.connect(self.information_category_plot)
 
-        btn3 = QPushButton('Random result (I\'m feeling lucky)', self)
+        btn3 = QPushButton('Random Result (I\'m feeling lucky)', self)
+        btn3.setIcon(QIcon('icons/rng.png')) 
+        btn3.setIconSize(QSize(24, 24))
         btn3.clicked.connect(self.select_random_item)
 
         btn4 = QPushButton('Exit', self)
+        #btn4.setIcon(QIcon('icons/exit.png'))
+        #btn4.setIconSize(QSize(24, 24))
         btn4.clicked.connect(self.close)
 
-        btn5 = QPushButton('Search bar', self)
+        btn5 = QPushButton('Search Bar', self)
+        btn5.setIcon(QIcon('icons/search.png'))
+        btn5.setIconSize(QSize(24, 24))
         btn5.clicked.connect(self.search_dialog)
 
         # Add buttons to layout
@@ -1027,7 +1062,7 @@ class MyApp(QWidget):
         # Create a dialog to display all titles
         dialog = QDialog(self)
         dialog.setWindowTitle('All Health Topics')
-        dialog.setGeometry(150, 150, 400, 300)
+        dialog.setGeometry(150, 150, 600, 900)
 
         layout = QVBoxLayout(dialog)
 
@@ -1045,7 +1080,7 @@ class MyApp(QWidget):
 
         # Create a back button
         back_button = QPushButton('Back', dialog)
-        back_button.clicked.connect(dialog.reject)  # Close the dialog when clicked
+        back_button.clicked.connect(dialog.reject)
 
         # Add the back button to the layout
         layout.addWidget(back_button)
@@ -1061,7 +1096,7 @@ class MyApp(QWidget):
             # Create a dialog to display the full summary in HTML format
             dialog = QDialog(self)
             dialog.setWindowTitle(title)
-            dialog.setGeometry(150, 150, 600, 400)
+            dialog.setGeometry(150, 150, 1400, 900)
     
             layout = QVBoxLayout(dialog)
     
@@ -1180,8 +1215,8 @@ class MyApp(QWidget):
         webbrowser.open(url.toString())
 
     def information_category_plot(self):
-        global health_topic_dict, site_info_dict  # Ensure site_info_dict is accessible
-        
+        global health_topic_dict, site_info_dict
+    
         # Ensure site_info_dict is populated
         if not site_info_dict:
             print("No site info data available. Please run the data aggregation first.")
@@ -1189,7 +1224,7 @@ class MyApp(QWidget):
     
         # Create a Counter from site_info_dict to use for most_common
         site_info_counter = Counter()
-        
+    
         # Convert site_info_dict to a Counter for easy access to most common items
         for info, (count, titles) in site_info_dict.items():
             site_info_counter[info] = count
@@ -1202,36 +1237,52 @@ class MyApp(QWidget):
             print("No data available for plotting.")
             return
     
-        # Create the figure and plot
-        plt.figure(figsize=(10, 6))
-        plt.barh(infos, counts, color='skyblue')
-        plt.xlabel('Count')
-        plt.title('Top 20 Most Common Info Categories')
-        plt.gca().invert_yaxis()
-    
-        # Adjust layout to fit the window better
-        plt.tight_layout()
-        
-        # Show the plot without blocking execution
-        plt.show(block=False)  
-    
-        # Create a dialog to show all info and associated titles
+        # Create the dialog to show all info and associated titles
         dialog = QDialog(self)
-        dialog.setWindowTitle('All Info Categories')
-        dialog.setGeometry(150, 150, 600, 600)
+        dialog.setWindowTitle('Information Categories Statistics')
     
+        # Set a minimum size to prevent the window from becoming too small
+        dialog.setMinimumSize(1400, 900)
+    
+        # Main layout for the dialog
         layout = QVBoxLayout(dialog)
+    
+        # Create a QWidget to hold the plot and tree widget horizontally
+        main_widget = QWidget(dialog)
+        main_layout = QHBoxLayout(main_widget)
+    
+        # Create the figure for the plot
+        fig, ax = plt.subplots(figsize=(8, 6))
+        bars = ax.barh(infos, counts, color='skyblue')
+        ax.set_xlabel('Entry Count')
+        ax.set_title('Distribution of Entries Across the Top 20 Categories')
+        ax.invert_yaxis()
+    
+        # Add labels inside each bar
+        for bar in bars:
+            ax.text(bar.get_width() - 0.1, bar.get_y() + bar.get_height() / 2,
+                    str(bar.get_width()), va='center', ha='right')
+
+    
+        # Use tight_layout to prevent clipping of labels
+        plt.tight_layout()
+    
+        # Create a FigureCanvas and add it to the horizontal layout
+        canvas = FigureCanvas(fig)
+        canvas.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+    
+        # Add the canvas to the main layout
+        main_layout.addWidget(canvas)
     
         # Create a QTreeWidget to display site_info and its associated titles
         tree_widget = QTreeWidget(dialog)
         tree_widget.setHeaderLabel("Info Categories")
+        tree_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
     
         # Populate the tree widget with sections for each info
         for info, (count, titles) in site_info_dict.items():
-            # Create a parent item for each site_info
             info_item = QTreeWidgetItem(tree_widget, [f"{info} (Count: {count})"])
             
-            # Add titles as child items under their respective site_info
             for title in titles:
                 title_item = QTreeWidgetItem(info_item, [title])
                 info_item.addChild(title_item)
@@ -1239,25 +1290,22 @@ class MyApp(QWidget):
         # Connect item clicked signal to display topic details when a title is clicked
         tree_widget.itemClicked.connect(lambda item, column: self.display_topic_details(item.text(column)))
     
-        layout.addWidget(tree_widget)
+        # Add the tree widget to the main layout
+        main_layout.addWidget(tree_widget)
+    
+        # Add the main layout to the dialog's layout
+        layout.addWidget(main_widget)
     
         # Create a back button
         back_button = QPushButton('Back', dialog)
         back_button.clicked.connect(dialog.reject)
         
-        # Add the back button to the layout
         layout.addWidget(back_button)
-    
-        # Use a timer to close the plot when the dialog is closed
-        timer = QTimer()
-        timer.timeout.connect(lambda: self.check_dialog_closed(dialog))
-        timer.start(100)
     
         dialog.exec_()
     
-        timer.stop()
-        plt.close('all')
-    
+        plt.close(fig)
+
     def check_dialog_closed(self, dialog):
         if not dialog.isVisible():
             plt.close()
@@ -1284,7 +1332,7 @@ class MyApp(QWidget):
         dialog.setWindowTitle("Search Dialog")
 
         # Size the dialog window (DIALOGS EXPAND WEIRDLY)
-        dialog.setMinimumSize(500, 600)
+        dialog.setMinimumSize(1400, 900)
         dialog.setMaximumSize(1600, 1200)
 
         # Spacing
@@ -1417,8 +1465,8 @@ class MyApp(QWidget):
 
         # If no match with strict boundaries, try without word boundaries
         if not match:
-            pattern = re.escape(query)  # Match query anywhere, no boundaries
-            match = re.search(pattern, text, re.IGNORECASE)  # Relax text boundaries (dangerous)
+            pattern = re.escape(query)
+            match = re.search(pattern, text, re.IGNORECASE)
 
         # Not found
         if not match:
