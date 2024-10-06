@@ -28,8 +28,8 @@ from bs4 import BeautifulSoup
 import ply.lex as lex
 import ply.yacc as yacc
 
-from PyQt5.QtCore import Qt, QUrl, QTimer, QSize
-from PyQt5.QtGui import QCursor, QFont, QTextCursor, QIcon
+from PyQt5.QtCore import Qt, QUrl, QTimer, QSize, QEvent
+from PyQt5.QtGui import QCursor, QFont, QTextCursor, QIcon, QKeyEvent
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, 
                              QLineEdit, QPushButton, QMessageBox, QDialog,
                              QListWidget, QTextBrowser, QScrollArea,
@@ -1085,6 +1085,15 @@ class MyApp(QWidget):
         # Add the back button to the layout
         layout.addWidget(back_button)
 
+        # Ignore enter key closing dialog
+        def keyPressEvent(event):
+            if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+                return
+            super(QDialog, dialog).keyPressEvent(event)
+
+        # Assign the keyPressEvent to the dialog
+        dialog.keyPressEvent = keyPressEvent
+
         # Show the dialog
         dialog.exec_()
 
@@ -1207,6 +1216,19 @@ class MyApp(QWidget):
             close_button = QPushButton('Close', dialog)
             close_button.clicked.connect(dialog.accept)
             layout.addWidget(close_button)
+
+            #Handle Enter Key to not close QDialog and also click search button
+            def keyPressEvent(event):
+                if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+                    # If the Enter key is pressed while the search field is focused, trigger the search button
+                    if search_field.hasFocus():
+                        search_button.click()
+                        return
+                # Otherwise, pass the event to the base class to handle default behavior
+                super(QDialog, dialog).keyPressEvent(event)
+
+            # Assign the keyPressEvent to the dialog
+            dialog.keyPressEvent = keyPressEvent
     
             dialog.exec_()
 
@@ -1301,6 +1323,15 @@ class MyApp(QWidget):
         back_button.clicked.connect(dialog.reject)
         
         layout.addWidget(back_button)
+
+        # Ignore enter key closing dialog
+        def keyPressEvent(event):
+            if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+                return
+            super(QDialog, dialog).keyPressEvent(event)
+
+        # Assign the keyPressEvent to the dialog
+        dialog.keyPressEvent = keyPressEvent
     
         dialog.exec_()
     
@@ -1329,9 +1360,9 @@ class MyApp(QWidget):
 
     def search_dialog(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("Search Dialog")
+        dialog.setWindowTitle("Search Bar")
 
-        # Size the dialog window (DIALOGS EXPAND WEIRDLY)
+        # Size the dialog window
         dialog.setMinimumSize(1400, 900)
         dialog.setMaximumSize(1600, 1200)
 
@@ -1441,6 +1472,15 @@ class MyApp(QWidget):
 
         search_bar.textChanged.connect(on_text_change)
         search_timer.timeout.connect(perform_search)
+
+        # Ignore enter key closing dialog
+        def keyPressEvent(event):
+            if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+                return
+            super(QDialog, dialog).keyPressEvent(event)
+
+        # Assign the keyPressEvent to the dialog
+        dialog.keyPressEvent = keyPressEvent
 
         dialog.setLayout(dialog_layout)
         dialog.exec_()
