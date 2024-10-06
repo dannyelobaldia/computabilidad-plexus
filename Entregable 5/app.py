@@ -33,7 +33,7 @@ from PyQt5.QtGui import QCursor, QFont, QTextCursor, QIcon, QKeyEvent
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, 
                              QLineEdit, QPushButton, QMessageBox, QDialog,
                              QListWidget, QTextBrowser, QScrollArea,
-                             QTreeWidget, QTreeWidgetItem, QSizePolicy, QHBoxLayout)
+                             QTreeWidget, QTreeWidgetItem, QSizePolicy, QHBoxLayout, QComboBox)
 
 healthTopicsTotal = 0
 healthTopicDate = None
@@ -1066,13 +1066,41 @@ class MyApp(QWidget):
 
         layout = QVBoxLayout(dialog)
 
-        # Create a list widget to display all titles
+        # Create a QLineEdit to search by title (normal search bar)
+        search_label = QLabel('Search titles:', dialog)
+        search_input = QLineEdit(dialog)
+        search_input.setPlaceholderText('Type to search...')
+
+        # Create a QComboBox for sorting
+        sort_label = QLabel('Sort by:', dialog)
+        sort_combo = QComboBox(dialog)
+        sort_combo.addItems(['Ascending', 'Descending'])
+
+        # Create a list widget to display filtered and sorted titles
         list_widget = QListWidget(dialog)
 
-        # Add titles to the list widget
-        for title in health_topic_dict.keys():
-            list_widget.addItem(title)
+        def update_filtered_list():
+            """Update the list widget based on the search query and sort order."""
+            search_text = search_input.text().lower()
+            sorted_titles = sorted(health_topic_dict.keys(), reverse=sort_combo.currentText() == 'Descending')
+            list_widget.clear()
 
+            # Filter titles by search text (any part of the title)
+            for title in sorted_titles:
+                if search_text in title.lower():
+                    list_widget.addItem(title)
+
+        # Connect the search input and sort combo changes to the update function
+        search_input.textChanged.connect(update_filtered_list)
+        sort_combo.currentIndexChanged.connect(update_filtered_list)
+
+        # Add the search input, sort combo, and labels to the layout
+        layout.addWidget(search_label)
+        layout.addWidget(search_input)
+        layout.addWidget(sort_label)
+        layout.addWidget(sort_combo)
+
+        # Add the list widget to the layout
         layout.addWidget(list_widget)
 
         # Connect item clicked signal to display the corresponding description
@@ -1085,14 +1113,8 @@ class MyApp(QWidget):
         # Add the back button to the layout
         layout.addWidget(back_button)
 
-        # Ignore enter key closing dialog
-        def keyPressEvent(event):
-            if event.key() in (Qt.Key_Return, Qt.Key_Enter):
-                return
-            super(QDialog, dialog).keyPressEvent(event)
-
-        # Assign the keyPressEvent to the dialog
-        dialog.keyPressEvent = keyPressEvent
+        # Initialize the list with all topics (no filter initially)
+        update_filtered_list()
 
         # Show the dialog
         dialog.exec_()
