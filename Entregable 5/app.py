@@ -27,13 +27,14 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from bs4 import BeautifulSoup
 import ply.lex as lex
 import ply.yacc as yacc
+import numpy as np
 
 from PyQt5.QtCore import Qt, QUrl, QTimer, QSize, QEvent
 from PyQt5.QtGui import QCursor, QFont, QTextCursor, QIcon, QKeyEvent
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QLabel, 
                              QLineEdit, QPushButton, QMessageBox, QDialog,
                              QListWidget, QTextBrowser, QScrollArea,
-                             QTreeWidget, QTreeWidgetItem, QSizePolicy, QHBoxLayout, QComboBox)
+                             QTreeWidget, QTreeWidgetItem, QSizePolicy, QHBoxLayout, QComboBox, QFileDialog)
 
 healthTopicsTotal = 0
 healthTopicDate = None
@@ -1009,8 +1010,9 @@ class MyApp(QWidget):
         layout = QVBoxLayout()
         layout.setSpacing(10)
 
-        self.total_label = QLabel(f"Total Health Topics: {healthTopicsTotal}", self)
-        self.date_label = QLabel(f"Date & time: {healthTopicDate}  {HealthTopicTime}", self)
+        self.total_label = QLabel(f"<b>Total Health Topics:</b> {healthTopicsTotal}", self)
+        self.date_label = QLabel(f"<b>Date & time:</b> {healthTopicDate}  {HealthTopicTime}", self)
+
 
         # Add labels to layout
         layout.addWidget(self.total_label)
@@ -1066,7 +1068,7 @@ class MyApp(QWidget):
 
         layout = QVBoxLayout(dialog)
 
-        # Create a QLineEdit to search by title (normal search bar)
+        # Create a QLineEdit to search by title
         search_label = QLabel('Search titles:', dialog)
         search_input = QLineEdit(dialog)
         search_input.setPlaceholderText('Type to search...')
@@ -1085,7 +1087,7 @@ class MyApp(QWidget):
             sorted_titles = sorted(health_topic_dict.keys(), reverse=sort_combo.currentText() == 'Descending')
             list_widget.clear()
 
-            # Filter titles by search text (any part of the title)
+            # Filter titles by search text
             for title in sorted_titles:
                 if search_text in title.lower():
                     list_widget.addItem(title)
@@ -1113,41 +1115,120 @@ class MyApp(QWidget):
         # Add the back button to the layout
         layout.addWidget(back_button)
 
-        # Initialize the list with all topics (no filter initially)
+        # Initialize the list with all topics
         update_filtered_list()
 
         # Show the dialog
         dialog.exec_()
 
+    def export_topic_details(self, title):
+        global health_topic_dict
+        topic = health_topic_dict.get(title, None)
+
+        if topic is not None:
+            # Open a dialog to select the file path
+            options = QFileDialog.Options()
+            file_name, _ = QFileDialog.getSaveFileName(self, "Save File", f"{title}_details.txt", "Text Files (*.txt);;All Files (*)", options=options)
+
+            if file_name:
+                with open(file_name, "w") as file:
+                    # Write basic details
+                    file.write(f"Title: {title}\n")
+                    file.write(f"TLDR: {topic.meta_desc}\n")
+                    file.write("\n")
+                    file.write(f"Date Created: {topic.date_created}\n")
+                    file.write("\n")
+                    # Write "Also Called" section
+                    if topic.also_called:
+                        file.write("Also Called:\n")
+                        for item in topic.also_called:
+                            file.write(f"- {item}\n")
+                    else:
+                        file.write("Also Called: None\n")
+                    file.write("\n")
+
+                    # Write "Other Language" section
+                    if topic.other_language:
+                        file.write("Other Language:\n")
+                        for lang in topic.other_language:
+                            vernacular_name = lang.get('language_tag', 'N/A')
+                            url = lang.get('url', '#')
+                            file.write(f"{vernacular_name}: {url}\n")
+                    else:
+                        file.write("Other Language: None\n")
+                    file.write("\n")
+
+                    # Process the Full Summary to remove HTML tags but keep structure
+                    soup = BeautifulSoup(topic.full_summary, 'html.parser')
+
+                    for element in soup.find_all(True):
+                        if element.name == 'p':
+                            file.write(f"\n{element.get_text(strip=True)}\n")
+                        elif element.name == 'ul':
+                            for li in element.find_all('li'):
+                                item_text = li.get_text(strip=True)
+                                file.write(f"- {item_text}\n")
+                            file.write("\n")
+                        elif element.name == 'h3':
+                            file.write(f"\n{element.get_text(strip=True)}\n")
+                    file.write("\n")
+
+                    # Write "Primary Institute" section
+                    if topic.primary_institute:
+                        file.write("Primary Institute:\n")
+                        for institute in topic.primary_institute:
+                            institute_url = institute.get('url', '#')
+                            institute_title = institute.get('title', 'N/A')
+                            file.write(f"{institute_title}: {institute_url}\n")
+
+                    file.write("\n")
+                    # Write "Related Topics" section
+                    if topic.related_topics:
+                        file.write("Related Topics:\n")
+                        for related in topic.related_topics:
+                            related_url = related.get('url', '#')
+                            related_title = related.get('title', 'N/A')
+                            file.write(f"{related_title}: {related_url}\n")
+
+                    file.write("\n")
+                    # Write "Site" section
+                    if topic.site:
+                        file.write("Sites:\n")
+                        for site in topic.site:
+                            site_url = site.get('url', '#')
+                            site_title = site.get('title', 'N/A')
+                            site_info = site.get('info', 'N/A')
+                            site_org = site.get('org', 'N/A')
+                            site_desc = site.get('desc', 'N/A')
+                            file.write(f"Site Title: {site_title}\n")
+                            file.write(f"  URL: {site_url}\n")
+                            file.write(f"  Info: {site_info}\n")
+                            file.write(f"  Organization: {site_org}\n")
+                            file.write(f"  Description: {site_desc}\n")
+
     def display_topic_details(self, title):
         global health_topic_dict
         topic = health_topic_dict.get(title, None)
-    
         if topic is not None:
             # Create a dialog to display the full summary in HTML format
             dialog = QDialog(self)
             dialog.setWindowTitle(title)
             dialog.setGeometry(150, 150, 1400, 900)
-    
             layout = QVBoxLayout(dialog)
-    
-            # Create a QTextBrowser to display the full summary
+            # Create a QTextBrowser
             text_browser = QTextBrowser(dialog)
             text_browser.setOpenExternalLinks(True)
             text_browser.setReadOnly(True)
-    
             # Prepare additional text content
             additional_text = f"""
             <h3>Details</h3>
             <p><strong>TLDR:</strong> {topic.meta_desc}</p>
             <p><strong>Date Created:</strong> {topic.date_created}</p>
             """
-    
             # Handle the "also called" section
             if topic.also_called:
                 also_called_list_items = ''.join(f'<li>{item}</li>' for item in topic.also_called)
                 additional_text += f"<p><strong>Also Called:</strong></p><ul>{also_called_list_items}</ul>"
-    
             # Handle the "other language reference"
             if topic.other_language:
                 vernacular_names = []
@@ -1157,26 +1238,22 @@ class MyApp(QWidget):
                     url = lang.get('url', '#')
                     vernacular_names.append(vernacular_name)
                     urls.append(url)
-    
                 urls_str = ', '.join(f'<a href="{url}">{name}</a>' for name, url in zip(vernacular_names, urls))
                 additional_text += f'<p><strong>Other Language:</strong> {urls_str}</p>'
             else:
                 additional_text += "<p><strong>Other Language:</strong> None</p>"
-    
             # Add Full Summary
             combined_html = f"""
             {additional_text}
             <h3>Full Summary</h3>
             {topic.full_summary}
             """
-    
             # Handle the "primary institute" section
             if topic.primary_institute:
                 for institute in topic.primary_institute:
                     institute_url = institute.get('url', '#')
                     institute_title = institute.get('title', 'N/A')
                     combined_html += f'<p><strong>Primary Institute:</strong> <a href="{institute_url}">{institute_title}</a></p>'
-    
             # Handle the "related topics" section
             if topic.related_topics:
                 combined_html += "<h3>Related Topic</h3>"
@@ -1184,9 +1261,7 @@ class MyApp(QWidget):
                     related_url = related.get('url', '#')
                     related_title = related.get('title', 'N/A')
                     combined_html += f'<p><a href="{related_url}">{related_title}</a></p>'
-    
             combined_html += "<h3>Learn More</h3>"
-    
             # Handle the "site" section
             if topic.site:
                 for site in topic.site:
@@ -1195,26 +1270,20 @@ class MyApp(QWidget):
                     site_info = site.get('info', 'N/A')
                     site_org = site.get('org', 'N/A')
                     site_desc = site.get('desc', 'N/A')
-    
                     site_info_html = f"<p><strong>Site Title:</strong> <a href='{site_url}'>{site_title}</a><br>"
                     site_info_html += f"<strong>Information Category:</strong> {site_info}<br>"
                     site_info_html += f"<strong>Organization:</strong> {site_org}<br>"
                     site_info_html += f"<strong>Description:</strong> {site_desc}</p>"
-    
                     combined_html += site_info_html
-    
             # Set the combined HTML content
             text_browser.setHtml(combined_html)
-    
             # Search field and button
             search_layout = QHBoxLayout()
             search_field = QLineEdit(dialog)
             search_button = QPushButton('Search', dialog)
-    
             search_layout.addWidget(search_field)
             search_layout.addWidget(search_button)
             layout.addLayout(search_layout)
-    
             # Define the search function
             def search_in_text():
                 search_text = search_field.text()
@@ -1225,21 +1294,19 @@ class MyApp(QWidget):
                     text_browser.setTextCursor(cursor)
                     # Search again from the beginning
                     text_browser.find(search_text)
-
-    
             # Connect search button to the function
             search_button.clicked.connect(search_in_text)
-    
             # Connect the anchorClicked signal to open links
             text_browser.anchorClicked.connect(self.open_link)
-    
             layout.addWidget(text_browser)
-    
+            # Add Export button
+            export_button = QPushButton('Export', dialog)
+            export_button.clicked.connect(lambda: self.export_topic_details(title))
+            layout.addWidget(export_button)
             close_button = QPushButton('Close', dialog)
             close_button.clicked.connect(dialog.accept)
             layout.addWidget(close_button)
-
-            #Handle Enter Key to not close QDialog and also click search button
+            # Handle Enter Key to not close QDialog and also click search button
             def keyPressEvent(event):
                 if event.key() in (Qt.Key_Return, Qt.Key_Enter):
                     # If the Enter key is pressed while the search field is focused, trigger the search button
@@ -1248,12 +1315,9 @@ class MyApp(QWidget):
                         return
                 # Otherwise, pass the event to the base class to handle default behavior
                 super(QDialog, dialog).keyPressEvent(event)
-
             # Assign the keyPressEvent to the dialog
             dialog.keyPressEvent = keyPressEvent
-    
             dialog.exec_()
-
 
     def open_link(self, url: QUrl):
         webbrowser.open(url.toString())
@@ -1295,20 +1359,23 @@ class MyApp(QWidget):
         main_widget = QWidget(dialog)
         main_layout = QHBoxLayout(main_widget)
     
+        
+        # Create a list of colors, one for each bar
+        colors = plt.get_cmap('Pastel2')(np.linspace(0, 1, len(infos)))
+
         # Create the figure for the plot
         fig, ax = plt.subplots(figsize=(8, 6))
-        bars = ax.barh(infos, counts, color='skyblue')
+        bars = ax.barh(infos, counts, color=colors)
         ax.set_xlabel('Entry Count')
-        ax.set_title('Distribution of Entries Across the Top 20 Categories')
+        ax.set_title('Distribution of Entries Across the Top Categories')
         ax.invert_yaxis()
-    
+
         # Add labels inside each bar
         for bar in bars:
             ax.text(bar.get_width() - 0.1, bar.get_y() + bar.get_height() / 2,
                     str(bar.get_width()), va='center', ha='right')
 
     
-        # Use tight_layout to prevent clipping of labels
         plt.tight_layout()
     
         # Create a FigureCanvas and add it to the horizontal layout
