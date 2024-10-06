@@ -85,6 +85,8 @@ Los botones que se muestran luego, en orden, son los siguientes:
 
 En todos los casos en los que se abre una ventana de lectura sucede lo mismo. Esta ventana muestra el "Health Topic" al que se accedió con toda su información. Los enlaces, resaltados en azul y subrayados, abrirán el navegador del usuario para encontrar más información en la web al hacer "click" sobre ellos. En la parte superior de la ventana se encuentra una barra de búsqueda en la que el usuario puede ingresar alguna oración o palabra que quiera encontrar dentro del texto. Al hacer click en el botón "Search" o al presionar la tecla "Enter", si se encuentra la palabra se resaltará en el texto. Si hay varios resultados puede seguir presionando el botón de búsqueda e irán apareciendo los demás.
 
+También contiene en la parte inferior dos botones. El primero, "export" permite exportar en un archivo de texto **.txt** el contenido del "Health Topic", mientras que el último botón "Back" permite devolverse a la ventana anterior.
+
 ## Créditos
 
 Erick Sibaja Li: <erick.sibaja@ucr.ac.cr>\
