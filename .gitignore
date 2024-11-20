@@ -3,4 +3,3 @@ calculadora.py
 *.out
 parsetab.py
 .DS_Store
-*.txt

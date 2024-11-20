@@ -1,4 +1,5 @@
 from collections import defaultdict
+import time
 
 class Graph:
     def __init__(self):
@@ -6,13 +7,12 @@ class Graph:
         self.weights = {}
 
     def add_edge(self, from_node, to_node, weight):
-        # Bidirectional edges
         self.edges[from_node].append(to_node)
         self.edges[to_node].append(from_node)
         self.weights[(from_node, to_node)] = weight
         self.weights[(to_node, from_node)] = weight
 
-    def find_all_paths(self, start, end, path=[]):
+    def brute_force(self, start, end, path=[]):
         path = path + [start]
         if start == end:
             return [path]
@@ -20,15 +20,14 @@ class Graph:
             return []
         paths = []
         for node in self.edges[start]:
-            # Simple path check
             if node not in path:
-                new_paths = self.find_all_paths(node, end, path)
+                new_paths = self.brute_force(node, end, path)
                 for new_path in new_paths:
                     paths.append(new_path)
         return paths
 
     def run_graph(self, start, end, time_limit):
-        all_paths = self.find_all_paths(start, end)
+        all_paths = self.brute_force(start, end)
         longest_path_length = 0
         longest_path_duration = 0
         longest_path_nodes = []
@@ -36,12 +35,10 @@ class Graph:
         for path in all_paths:
             current_time = 0
             current_length = len(path) - 1
-            # Calculate total duration for path
             for i in range(len(path) - 1):
                 edge = (path[i], path[i + 1])
                 current_time += self.weights[edge]
             
-            # Check time limit
             if current_time <= time_limit:
                 if current_length > longest_path_length:
                     longest_path_length = current_length
@@ -52,6 +49,19 @@ class Graph:
 
 
 g = Graph()
+
+# edges = [
+#     ("O", "U", 2), ("I", "N", 7), ("R", "A", 2), ("D", "I", 8), ("U", "V", 3), 
+#     ("R", "L", 7), ("K", "D", 1), ("M", "R", 4), ("S", "I", 6), ("S", "K", 4), 
+#     ("L", "G", 2), ("S", "E", 4), ("W", "I", 9), ("L", "X", 1), ("A", "H", 7), 
+#     ("L", "P", 4), ("F", "Q", 9), ("K", "N", 3), ("R", "E", 2), ("H", "J", 3), 
+#     ("Q", "G", 1), ("B", "Q", 2), ("I", "L", 7), ("F", "P", 1), ("R", "X", 1), 
+#     ("L", "R", 9), ("C", "T", 2), ("R", "N", 3), ("F", "C", 7), ("S", "J", 8), 
+#     ("H", "X", 8), ("D", "P", 9), ("F", "X", 1), ("G", "K", 2), ("T", "O", 1), 
+#     ("X", "U", 5), ("N", "W", 9), ("U", "P", 7), ("W", "Q", 8), ("H", "P", 1), 
+#     ("G", "A", 7), ("E", "P", 2), ("I", "S", 8), ("U", "I", 8), ("O", "C", 7), 
+#     ("H", "R", 1), ("C", "S", 7), ("S", "B", 1), ("X", "K", 1), ("B", "L", 6)
+# ]
 
 edges = [
     ("B", "W", 1), ("Y", "D", 8), ("D", "Z", 7), ("E", "L", 3), ("U", "B", 4),
@@ -72,19 +82,26 @@ edges = [
     ("A1", "T", 1), ("C1", "J1", 2), ("F1", "J", 1), ("Y", "E", 5), ("K", "B1", 9)
 ]
 
-# edges = [
-#     ("A", "B", 3),("B", "C", 5),("C", "D", 7),("E", "F", 3),("G", "A", 3),("G", "E",6)
-# ]
-
 for u, v, weight in edges:
     g.add_edge(u, v, weight)
 
+# start_node = "O"
+# end_node = "P"
+# time_limit = 100
+
 start_node = "G"
-end_node = "H"
+end_node = "D1"
 time_limit = 100
+
+start_time = time.time()
 
 longest_length, longest_duration, longest_path = g.run_graph(start_node, end_node, time_limit)
 
-print(f"Longest Path Length: {longest_length}")
-print(f"Longest Path Duration: {longest_duration}")
-print(f"Longest Path Nodes: {longest_path}")
+end_time = time.time()
+
+elapsed_time = end_time - start_time
+
+print(f"Longest path length: {longest_length}")
+print(f"Longest path duration: {longest_duration}")
+print(f"Longest path: {longest_path}")
+print(f"Execution time: {elapsed_time:.6f} seconds")
