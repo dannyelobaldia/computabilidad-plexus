@@ -1,0 +1,106 @@
+O U 2
+I N 7
+R A 2
+D I 8
+U V 3
+R L 7
+K D 1
+M R 4
+S I 6
+S K 4
+L G 2
+S E 4
+W I 9
+L X 1
+A H 7
+L P 4
+F Q 9
+K N 3
+R E 2
+H J 3
+Q G 1
+B Q 2
+I L 7
+F P 1
+R X 1
+L R 9
+C T 2
+R N 3
+F C 7
+S J 8
+H X 8
+D P 9
+F X 1
+G K 2
+T O 1
+X U 5
+N W 9
+U P 7
+W Q 8
+H P 1
+G A 7
+E P 2
+I S 8
+U I 8
+O C 7
+H R 1
+C S 7
+S B 1
+X K 1
+B L 6
+
+puede visualizarse en https://mikhad.github.io/graph-builder/#2023
+
+O-(2)-U
+I-(7)-N
+R-(2)-A
+D-(8)-I
+U-(3)-V
+R-(7)-L
+K-(1)-D
+M-(4)-R
+S-(6)-I
+S-(4)-K
+L-(2)-G
+S-(4)-E
+W-(9)-I
+L-(1)-X
+A-(7)-H
+L-(4)-P
+F-(9)-Q
+K-(3)-N
+R-(2)-E
+H-(3)-J
+Q-(1)-G
+B-(2)-Q
+I-(7)-L
+F-(1)-P
+R-(1)-X
+L-(9)-R
+C-(2)-T
+R-(3)-N
+F-(7)-C
+S-(8)-J
+H-(8)-X
+D-(9)-P
+F-(1)-X
+G-(2)-K
+T-(1)-O
+X-(5)-U
+N-(9)-W
+U-(7)-P
+W-(8)-Q
+H-(1)-P
+G-(7)-A
+E-(2)-P
+I-(8)-S
+U-(8)-I
+O-(7)-C
+H-(1)-R
+C-(7)-S
+S-(1)-B
+X-(1)-K
+B-(6)-L
+
+
+este otro en https://graphonline.top/en/

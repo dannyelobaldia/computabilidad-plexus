@@ -1,68 +1,28 @@
-import heapq
 import time
 from collections import defaultdict
 
-class Graph:
-    def __init__(self):
-        self.graph = defaultdict(list)
+small_graph = [
+    ("P", "L", 6), ("N", "T", 3), ("I", "P", 7), ("E", "I", 8), ("A", "P", 3),
+    ("B", "K", 5), ("Q", "K", 6), ("S", "F", 2), ("P", "E", 8), ("M", "K", 9),
+    ("H", "Q", 8), ("L", "C", 7), ("D", "T", 6), ("G", "L", 2), ("D", "F", 7),
+    ("G", "R", 1), ("Q", "F", 4), ("J", "C", 6), ("H", "P", 5), ("A", "I", 5),
+    ("E", "R", 7), ("E", "B", 5), ("M", "N", 8), ("T", "C", 8), ("S", "R", 9)
+]
 
-    def add_edge(self, u, v, weight):
-        self.graph[u].append((v, weight))
-        self.graph[v].append((u, weight))
+medium_graph = [
+    ("O", "U", 2), ("I", "N", 7), ("R", "A", 2), ("D", "I", 8), ("U", "V", 3), 
+    ("R", "L", 7), ("K", "D", 1), ("M", "R", 4), ("S", "I", 6), ("S", "K", 4), 
+    ("L", "G", 2), ("S", "E", 4), ("W", "I", 9), ("L", "X", 1), ("A", "H", 7), 
+    ("L", "P", 4), ("F", "Q", 9), ("K", "N", 3), ("R", "E", 2), ("H", "J", 3), 
+    ("Q", "G", 1), ("B", "Q", 2), ("I", "L", 7), ("F", "P", 1), ("R", "X", 1), 
+    ("L", "R", 9), ("C", "T", 2), ("R", "N", 3), ("F", "C", 7), ("S", "J", 8), 
+    ("H", "X", 8), ("D", "P", 9), ("F", "X", 1), ("G", "K", 2), ("T", "O", 1), 
+    ("X", "U", 5), ("N", "W", 9), ("U", "P", 7), ("W", "Q", 8), ("H", "P", 1), 
+    ("G", "A", 7), ("E", "P", 2), ("I", "S", 8), ("U", "I", 8), ("O", "C", 7), 
+    ("H", "R", 1), ("C", "S", 7), ("S", "B", 1), ("X", "K", 1), ("B", "L", 6)
+]
 
-    def heuristic(self, node, end):
-        if node not in self.graph:
-            return 0
-        
-        total_weight = sum(weight for neighbor, weight in self.graph[node])
-        num_neighbors = len(self.graph[node])
-
-        return total_weight / num_neighbors if num_neighbors > 0 else 0
-
-    def find_path(self, start, end, time_limit):
-        pq = []
-        heapq.heappush(pq, (self.heuristic(start, end), 0, start, [start]))
-        visited = set()
-        longest_length = -1
-        best_path = []
-        best_duration = 0
-
-        while pq:
-            heuristic, current_time, current_node, path = heapq.heappop(pq)
-
-            if (current_node, tuple(path)) in visited:
-                continue
-            visited.add((current_node, tuple(path)))
-
-            if current_node == end and current_time <= time_limit:
-                longest_length = len(path)
-                best_path = path
-                best_duration = current_time
-                break
-            
-            for neighbor, weight in self.graph[current_node]:
-                new_time = current_time + weight
-                if new_time <= time_limit and neighbor not in path:
-                    heapq.heappush(pq, (self.heuristic(neighbor, end), new_time, neighbor, path + [neighbor]))
-
-        return longest_length, best_duration, best_path
-
-g = Graph()
-
-# edges = [
-#     ("O", "U", 2), ("I", "N", 7), ("R", "A", 2), ("D", "I", 8), ("U", "V", 3), 
-#     ("R", "L", 7), ("K", "D", 1), ("M", "R", 4), ("S", "I", 6), ("S", "K", 4), 
-#     ("L", "G", 2), ("S", "E", 4), ("W", "I", 9), ("L", "X", 1), ("A", "H", 7), 
-#     ("L", "P", 4), ("F", "Q", 9), ("K", "N", 3), ("R", "E", 2), ("H", "J", 3), 
-#     ("Q", "G", 1), ("B", "Q", 2), ("I", "L", 7), ("F", "P", 1), ("R", "X", 1), 
-#     ("L", "R", 9), ("C", "T", 2), ("R", "N", 3), ("F", "C", 7), ("S", "J", 8), 
-#     ("H", "X", 8), ("D", "P", 9), ("F", "X", 1), ("G", "K", 2), ("T", "O", 1), 
-#     ("X", "U", 5), ("N", "W", 9), ("U", "P", 7), ("W", "Q", 8), ("H", "P", 1), 
-#     ("G", "A", 7), ("E", "P", 2), ("I", "S", 8), ("U", "I", 8), ("O", "C", 7), 
-#     ("H", "R", 1), ("C", "S", 7), ("S", "B", 1), ("X", "K", 1), ("B", "L", 6)
-# ]
-
-edges = [
+large_graph = [
     ("B", "W", 1), ("Y", "D", 8), ("D", "Z", 7), ("E", "L", 3), ("U", "B", 4),
     ("Q", "L1", 1), ("Z", "C1", 9), ("F", "Q", 2), ("P", "F1", 9), ("S", "J1", 2),
     ("F", "B1", 6), ("A", "Y", 9), ("H", "E1", 7), ("Z", "A1", 1), ("I", "K", 3),
@@ -81,26 +41,91 @@ edges = [
     ("A1", "T", 1), ("C1", "J1", 2), ("F1", "J", 1), ("Y", "E", 5), ("K", "B1", 9)
 ]
 
+class Graph:
+    def __init__(self):
+        self.graph = defaultdict(list)
+
+    def add_edge(self, u, v, weight):
+        self.graph[u].append((v, weight))
+        self.graph[v].append((u, weight))
+
+    def run_graph(self, start, end, time_limit):
+        def backtrack(node, current_time, path, visited):
+            nonlocal solution_found, longest_length, longest_duration, longest_path
+
+            if solution_found:
+                return
+
+            if current_time > time_limit:
+                return
+
+            if len(path) > longest_length or (len(path) == longest_length and current_time > longest_duration):
+                longest_length = len(path)
+                longest_duration = current_time
+                longest_path = path[:]
+
+            if node == end:
+                solution_found = True
+                return
+
+            for neighbor, weight in sorted(self.graph[node], key=lambda x: x[1]):
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    path.append(neighbor)
+                    backtrack(neighbor, current_time + weight, path, visited)
+                    path.pop()
+                    visited.remove(neighbor)
+
+        solution_found = False
+        longest_length = 0
+        longest_duration = 0
+        longest_path = []
+
+        visited = set()
+        visited.add(start)
+        backtrack(start, 0, [start], visited)
+
+        return longest_length, longest_duration, longest_path
+
+
+g = Graph()
+
+graph_size = input("Select graph size (small/medium/large): ").lower()
+
+if graph_size == "small":
+    edges = small_graph
+    start_node = "A"
+    end_node = "K"
+    time_limit = 100
+elif graph_size == "medium":
+    edges = medium_graph
+    start_node = "O"
+    end_node = "P"
+    time_limit = 100
+elif graph_size == "large":
+    edges = large_graph
+    start_node = "G"
+    end_node = "D1"
+    time_limit = 100
+else:
+    print("Invalid selection! Defaulting to small graph.")
+    edges = small_graph
+    start_node = "A"
+    end_node = "K"
+    time_limit = 100
+
 for u, v, weight in edges:
     g.add_edge(u, v, weight)
 
-# start_node = "O"
-# end_node = "P"
-# time_limit = 100
-
-start_node = "G"
-end_node = "D1"
-time_limit = 100
-
 start_time = time.time()
 
-longest_path_length, longest_path_duration, longest_path_nodes = g.find_path(start_node, end_node, time_limit)
+longest_length, longest_duration, longest_path = g.run_graph(start_node, end_node, time_limit)
 
 end_time = time.time()
 
 elapsed_time = end_time - start_time
 
-print(f"Longest path length: {longest_path_length}")
-print(f"Longest path duration: {longest_path_duration}")
-print(f"Longest path: {longest_path_nodes}")
+print(f"Longest path length: {longest_length}")
+print(f"Longest path duration: {longest_duration}")
+print(f"Longest path: {longest_path}")
 print(f"Execution time: {elapsed_time:.6f} seconds")

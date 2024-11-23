@@ -1,0 +1,55 @@
+P L 6
+N T 3
+I P 7
+E I 8
+A P 3
+B K 5
+Q K 6
+S F 2
+P E 8
+M K 9
+H Q 8
+L C 7
+D T 6
+G L 2
+D F 7
+G R 1
+Q F 4
+J C 6
+H P 5
+A I 5
+E R 7
+E B 5
+M N 8
+T C 8
+S R 9
+
+puede visualizarse en https://mikhad.github.io/graph-builder/#2023
+
+P-(6)-L
+N-(3)-T
+I-(7)-P
+E-(8)-I
+A-(3)-P
+B-(5)-K
+Q-(6)-K
+S-(2)-F
+P-(8)-E
+M-(9)-K
+H-(8)-Q
+L-(7)-C
+D-(6)-T
+G-(2)-L
+D-(7)-F
+G-(1)-R
+Q-(4)-F
+J-(6)-C
+H-(5)-P
+A-(5)-I
+E-(7)-R
+E-(5)-B
+M-(8)-N
+T-(8)-C
+S-(9)-R
+
+este otro en https://graphonline.top/en/
