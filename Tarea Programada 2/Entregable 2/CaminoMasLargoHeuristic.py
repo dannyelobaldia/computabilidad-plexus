@@ -1,5 +1,7 @@
 import time
 from collections import defaultdict
+import matplotlib.pyplot as plt
+import networkx as nx
 
 small_graph = [
     ("P", "L", 6), ("N", "T", 3), ("I", "P", 7), ("E", "I", 8), ("A", "P", 3),
@@ -49,44 +51,69 @@ class Graph:
         self.graph[u].append((v, weight))
         self.graph[v].append((u, weight))
 
-    def run_graph(self, start, end, time_limit):
+    def run_graph(self, start, end, time_limit, max_solutions = 5):
         def backtrack(node, current_time, path, visited):
-            nonlocal solution_found, longest_length, longest_duration, longest_path
-
-            if solution_found:
-                return
+            nonlocal solution_count
 
             if current_time > time_limit:
                 return
 
-            if len(path) > longest_length or (len(path) == longest_length and current_time > longest_duration):
-                longest_length = len(path)
-                longest_duration = current_time
-                longest_path = path[:]
-
             if node == end:
-                solution_found = True
+                solution = (len(path), current_time, path[:])
+                solutions.append(solution)
+                solution_count += 1
+                if solution_count >= max_solutions:
+                    raise StopIteration
                 return
 
             for neighbor, weight in sorted(self.graph[node], key=lambda x: x[1]):
                 if neighbor not in visited:
                     visited.add(neighbor)
                     path.append(neighbor)
-                    backtrack(neighbor, current_time + weight, path, visited)
+                    try:
+                        backtrack(neighbor, current_time + weight, path, visited)
+                    except StopIteration:
+                        raise
                     path.pop()
                     visited.remove(neighbor)
 
-        solution_found = False
-        longest_length = 0
-        longest_duration = 0
-        longest_path = []
+        solutions = []
+        solution_count = 0
 
         visited = set()
         visited.add(start)
-        backtrack(start, 0, [start], visited)
 
-        return longest_length, longest_duration, longest_path
+        try:
+            backtrack(start, 0, [start], visited)
+        except StopIteration:
+            pass
 
+        if solutions:
+            return max(solutions, key=lambda x: (x[0], x[1]))
+        else:
+            return None
+
+def plot_graph(g, path=None):
+    G = nx.Graph()
+    
+    # Preparar grafo
+    for (u, v, weight) in edges:
+        G.add_edge(u, v, weight=weight)
+    
+    pos = nx.spring_layout(G, seed=42)
+    
+    # Dibujae
+    plt.figure(figsize=(10, 8))
+    nx.draw(G, pos, with_labels=True, node_size=500, node_color='lightblue', font_size=10, font_weight='bold')
+    
+    # Resaltar camino recorrido
+    if path:
+        edges_in_path = [(path[i], path[i + 1]) for i in range(len(path) - 1)]
+        nx.draw_networkx_nodes(G, pos, nodelist=path, node_color='orange')
+        nx.draw_networkx_edges(G, pos, edgelist=edges_in_path, edge_color='red', width=2)
+    
+    plt.title("Graph Visualization")
+    plt.show()
 
 g = Graph()
 
@@ -114,8 +141,11 @@ else:
     end_node = "K"
     time_limit = 100
 
+nodes = set()
 for u, v, weight in edges:
     g.add_edge(u, v, weight)
+    nodes.add(u)
+    nodes.add(v)
 
 start_time = time.time()
 
@@ -129,3 +159,7 @@ print(f"Longest path length: {longest_length}")
 print(f"Longest path duration: {longest_duration}")
 print(f"Longest path: {longest_path}")
 print(f"Execution time: {elapsed_time:.6f} seconds")
+nodes_visited = (len(set(longest_path)) / len(nodes)) * 100
+print(f"Percentage of nodes visited: {nodes_visited:.2f}%")
+
+plot_graph(g, longest_path)
