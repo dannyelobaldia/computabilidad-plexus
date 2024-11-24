@@ -1,0 +1,254 @@
+Only crossover, no fix, 100 tries, population 50
+Longest path length: 22
+Longest path duration: 66
+---------------------------
+Longest path length: 22
+Longest path duration: 92
+---------------------------
+Longest path length: 24
+Longest path duration: 98
+---------------------------
+Longest path length: 22
+Longest path duration: 90
+---------------------------
+Longest path length: 23
+Longest path duration: 93
+---------------------------
+Longest path length: 23
+Longest path duration: 99
+---------------------------
+Longest path length: 21
+Longest path duration: 90
+---------------------------
+Longest path length: 22
+Longest path duration: 93
+---------------------------
+Longest path length: 21
+Longest path duration: 73
+---------------------------
+Longest path length: 25
+Longest path duration: 86
+---------------------------
+Longest path length: 23
+Longest path duration: 94
+---------------------------
+Longest path length: 20
+Longest path duration: 79
+---------------------------
+Longest path length: 25
+Longest path duration: 98
+---------------------------
+Longest path length: 23
+Longest path duration: 97
+---------------------------
+Longest path length: 24
+Longest path duration: 93
+---------------------------
+Longest path length: 23
+Longest path duration: 98
+---------------------------
+Longest path length: 23
+Longest path duration: 89
+---------------------------
+Longest path length: 22
+Longest path duration: 98
+---------------------------
+Longest path length: 22
+Longest path duration: 87
+---------------------------
+Longest path length: 24
+Longest path duration: 99
+---------------------------
+MEAN RESULTS: 22.7 length 90.6
+
+Only crossover, no fix, tries 300, population 50
+
+Longest path length: 22
+Longest path duration: 97
+---------------------------
+Longest path length: 20
+Longest path duration: 85
+---------------------------
+Longest path length: 27
+Longest path duration: 95
+---------------------------
+Longest path length: 25
+Longest path duration: 93
+---------------------------
+Longest path length: 25
+Longest path duration: 98
+---------------------------
+Longest path length: 23
+Longest path duration: 91
+---------------------------
+Longest path length: 23
+Longest path duration: 96
+---------------------------
+Longest path length: 21
+Longest path duration: 80
+---------------------------
+Longest path length: 20
+Longest path duration: 87
+---------------------------
+Longest path length: 23
+Longest path duration: 88
+---------------------------
+Longest path length: 24
+Longest path duration: 84
+---------------------------
+Longest path length: 25
+Longest path duration: 97
+---------------------------
+Longest path length: 27
+Longest path duration: 95
+---------------------------
+Longest path length: 22
+Longest path duration: 74
+---------------------------
+Longest path length: 24
+Longest path duration: 80
+---------------------------
+Longest path length: 23
+Longest path duration: 95
+---------------------------
+Longest path length: 20
+Longest path duration: 97
+---------------------------
+Longest path length: 21
+Longest path duration: 99
+---------------------------
+Longest path length: 22
+Longest path duration: 94
+---------------------------
+Longest path length: 21
+Longest path duration: 95
+---------------------------
+MEAN RESULTS: 22.9 length 91
+
+Only crossover, no fix, tries 1000, population 50
+Longest path length: 22
+Longest path duration: 77
+---------------------------
+Longest path length: 23
+Longest path duration: 96
+---------------------------
+Longest path length: 24
+Longest path duration: 93
+---------------------------
+Longest path length: 23
+Longest path duration: 93
+---------------------------
+Longest path length: 21
+Longest path duration: 95
+---------------------------
+Longest path length: 24
+Longest path duration: 97
+---------------------------
+Longest path length: 22
+Longest path duration: 93
+---------------------------
+Longest path length: 24
+Longest path duration: 97
+---------------------------
+Longest path length: 23
+Longest path duration: 96
+---------------------------
+Longest path length: 22
+Longest path duration: 89
+---------------------------
+Longest path length: 24
+Longest path duration: 100
+---------------------------
+Longest path length: 23
+Longest path duration: 86
+---------------------------
+Longest path length: 24
+Longest path duration: 86
+---------------------------
+Longest path length: 23
+Longest path duration: 90
+---------------------------
+Longest path length: 24
+Longest path duration: 97
+---------------------------
+Longest path length: 25
+Longest path duration: 94
+---------------------------
+Longest path length: 23
+Longest path duration: 96
+---------------------------
+Longest path length: 24
+Longest path duration: 96
+---------------------------
+Longest path length: 23
+Longest path duration: 88
+---------------------------
+Longest path length: 24
+Longest path duration: 92
+---------------------------
+MEAN RESULTS: 23.21 length 92.55
+
+Only crossover, no fix, tries 10000, population 50
+Longest path length: 23
+Longest path duration: 99
+---------------------------
+Longest path length: 23
+Longest path duration: 86
+---------------------------
+Longest path length: 25
+Longest path duration: 97
+---------------------------
+Longest path length: 22
+Longest path duration: 85
+---------------------------
+Longest path length: 22
+Longest path duration: 93
+---------------------------
+Longest path length: 23
+Longest path duration: 100
+---------------------------
+Longest path length: 23
+Longest path duration: 98
+---------------------------
+Longest path length: 25
+Longest path duration: 97
+---------------------------
+Longest path length: 24
+Longest path duration: 100
+---------------------------
+Longest path length: 24
+Longest path duration: 99
+---------------------------
+Longest path length: 24
+Longest path duration: 96
+---------------------------
+Longest path length: 23
+Longest path duration: 92
+---------------------------
+Longest path length: 21
+Longest path duration: 92
+---------------------------
+Longest path length: 24
+Longest path duration: 100
+---------------------------
+Longest path length: 26
+Longest path duration: 97
+---------------------------
+Longest path length: 24
+Longest path duration: 91
+---------------------------
+Longest path length: 24
+Longest path duration: 99
+---------------------------
+Longest path length: 22
+Longest path duration: 87
+---------------------------
+Longest path length: 24
+Longest path duration: 95
+---------------------------
+Longest path length: 24
+Longest path duration: 93
+---------------------------
+MEAN RESULTS: 23.5 length 94.8 duration
+
+
