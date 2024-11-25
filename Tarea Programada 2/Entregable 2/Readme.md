@@ -104,7 +104,13 @@ probabilidad de generar crossovers (1-# probabilidad de generar mutaciones).
 if random.random() < 0.75:
 ```
 
-El algoritmo bruto y la heurística son más directos en cuanto a lo que hacen, no tienen parámetros de este tipo.
+El algoritmo bruto es directo, por lo que no tiene parámetros de este tipo. La heurística sí tiene un parámetro de greedyness, que es qué tan agresivo se comporta para capturar un camino.
+
+max_solutions:
+``` Python
+def run_graph(self, start, end, time_limit, max_solutions = 5):
+```
+
 
 ## Créditos
 

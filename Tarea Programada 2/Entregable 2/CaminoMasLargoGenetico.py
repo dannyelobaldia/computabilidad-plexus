@@ -130,7 +130,7 @@ class Population(Graph):
         return path1
 
     # Jugar con generaciones y poblacion
-    def run_graph(self, start, end, time_limit, tries=100, population_size=750):
+    def run_graph(self, start, end, time_limit, tries=150, population_size=750):
         population = [self.random_path(start, end) for _ in range(population_size)]
         population = [path for path in population if path is not None] # elimina los caminos vacios
 
@@ -145,7 +145,7 @@ class Population(Graph):
             new_population = population[:population_size // 2]
             while len(new_population) < population_size:
                 # pueden devolver caminos no funcionales, el padre o un camino funcional
-                if random.random() < 0.75: # probabilidad de crossover
+                if random.random() < 0.5: # probabilidad de crossover
                     parents = random.sample(new_population, 2)
                     child = self.crossover(parents[0], parents[1])
                 else:
@@ -203,6 +203,9 @@ g = Population()
 graph_size = input("Select graph size (small/medium/large): ").lower()
 do_show_plot = input("Do you want to see the graph? [Y/n]: ").lower()
 
+# graph_size = "medium"
+# do_show_plot = "n"
+
 if graph_size == "small":
     edges = small_graph
     start_node = "A"
@@ -230,7 +233,14 @@ for u, v, weight in edges:
     g.add_edge(u, v, weight)
     nodes.add(u)
     nodes.add(v)
-    start_time = time.time()
+
+# lengths = []
+# durations = []
+# times = []
+# percentages = []
+
+# for _ in range(1, 20):
+start_time = time.time()
 
 longest_path, longest_length, longest_duration = g.run_graph(start_node, end_node, time_limit)
 
@@ -245,6 +255,24 @@ print(f"Longest path duration: {longest_duration}")
 print(f"Longest path: {longest_path}")
 print(f"Execution time: {elapsed_time:.6f} seconds")
 print(f"Percentage of nodes visited: {nodes_visited:.2f}%")
+# print(f"Length: {longest_length:.4f}, duration: {longest_duration:.4f}, time: {elapsed_time:.4f}, percentage nodes visites: {nodes_visited:.4f} ")
+
+# lengths.append(longest_length)
+# durations.append(longest_duration)
+# times.append(elapsed_time)
+# percentages.append(nodes_visited)
 
 if do_show_plot == "y":
     plot_graph(g, longest_path)
+
+# total_lengths = sum(lengths)/len(lengths)
+# total_durations = sum(durations)/len(durations)
+# total_times = sum(times)/len(times)
+# total_percentages = sum(percentages)/len(percentages)
+
+# print("--------------------------------")
+# print(f"Mean length: {total_lengths:.4f}")
+# print(f"Mean durations: {total_durations:.4f}")
+# print(f"Mean times: {total_times:.4f}")
+# print(f"Mean percentages: {total_percentages:.4f}")
+# print("--------------------------------")
