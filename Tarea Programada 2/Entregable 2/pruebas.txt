@@ -1,254 +1,389 @@
 Only crossover, no fix, 100 tries, population 50
-Longest path length: 22
-Longest path duration: 66
----------------------------
-Longest path length: 22
-Longest path duration: 92
----------------------------
-Longest path length: 24
-Longest path duration: 98
----------------------------
-Longest path length: 22
-Longest path duration: 90
----------------------------
-Longest path length: 23
-Longest path duration: 93
----------------------------
-Longest path length: 23
-Longest path duration: 99
----------------------------
-Longest path length: 21
-Longest path duration: 90
----------------------------
-Longest path length: 22
-Longest path duration: 93
----------------------------
-Longest path length: 21
-Longest path duration: 73
----------------------------
-Longest path length: 25
-Longest path duration: 86
----------------------------
-Longest path length: 23
-Longest path duration: 94
----------------------------
-Longest path length: 20
-Longest path duration: 79
----------------------------
-Longest path length: 25
-Longest path duration: 98
----------------------------
-Longest path length: 23
-Longest path duration: 97
----------------------------
-Longest path length: 24
-Longest path duration: 93
----------------------------
-Longest path length: 23
-Longest path duration: 98
----------------------------
-Longest path length: 23
-Longest path duration: 89
----------------------------
-Longest path length: 22
-Longest path duration: 98
----------------------------
-Longest path length: 22
-Longest path duration: 87
----------------------------
-Longest path length: 24
-Longest path duration: 99
----------------------------
-MEAN RESULTS: 22.7 length 90.6
-
-Only crossover, no fix, tries 300, population 50
-
-Longest path length: 22
-Longest path duration: 97
----------------------------
-Longest path length: 20
-Longest path duration: 85
----------------------------
-Longest path length: 27
-Longest path duration: 95
----------------------------
-Longest path length: 25
-Longest path duration: 93
----------------------------
-Longest path length: 25
-Longest path duration: 98
----------------------------
-Longest path length: 23
-Longest path duration: 91
----------------------------
-Longest path length: 23
-Longest path duration: 96
----------------------------
-Longest path length: 21
-Longest path duration: 80
----------------------------
-Longest path length: 20
-Longest path duration: 87
----------------------------
-Longest path length: 23
-Longest path duration: 88
----------------------------
-Longest path length: 24
-Longest path duration: 84
----------------------------
-Longest path length: 25
-Longest path duration: 97
----------------------------
-Longest path length: 27
-Longest path duration: 95
----------------------------
-Longest path length: 22
-Longest path duration: 74
----------------------------
-Longest path length: 24
-Longest path duration: 80
----------------------------
-Longest path length: 23
-Longest path duration: 95
----------------------------
-Longest path length: 20
-Longest path duration: 97
----------------------------
-Longest path length: 21
-Longest path duration: 99
----------------------------
-Longest path length: 22
-Longest path duration: 94
----------------------------
-Longest path length: 21
-Longest path duration: 95
----------------------------
-MEAN RESULTS: 22.9 length 91
+length 24, duration 98, time 0.0466, percentage visited 61.5385
+length 20, duration 79, time 0.0403, percentage visited 51.2821
+length 25, duration 81, time 0.0496, percentage visited 64.1026
+length 21, duration 93, time 0.0432, percentage visited 53.8462
+length 24, duration 93, time 0.0511, percentage visited 61.5385
+length 27, duration 96, time 0.0558, percentage visited 69.2308
+length 21, duration 95, time 0.0468, percentage visited 53.8462
+length 21, duration 98, time 0.0483, percentage visited 53.8462
+length 23, duration 99, time 0.0531, percentage visited 58.9744
+length 23, duration 98, time 0.0512, percentage visited 58.9744
+length 22, duration 99, time 0.0454, percentage visited 56.4103
+length 24, duration 88, time 0.0464, percentage visited 61.5385
+length 23, duration 97, time 0.0501, percentage visited 58.9744
+length 22, duration 93, time 0.0468, percentage visited 56.4103
+length 24, duration 91, time 0.0520, percentage visited 61.5385
+length 22, duration 95, time 0.0497, percentage visited 56.4103
+length 23, duration 97, time 0.0881, percentage visited 58.9744
+length 23, duration 85, time 0.0527, percentage visited 58.9744
+length 23, duration 88, time 0.0521, percentage visited 58.9744
+Mean data: 
+length:22.8947 
+duration:92.7895 
+time:0.0510 
+percentage: 58.7045
 
 Only crossover, no fix, tries 1000, population 50
-Longest path length: 22
-Longest path duration: 77
----------------------------
-Longest path length: 23
-Longest path duration: 96
----------------------------
-Longest path length: 24
-Longest path duration: 93
----------------------------
-Longest path length: 23
-Longest path duration: 93
----------------------------
-Longest path length: 21
-Longest path duration: 95
----------------------------
-Longest path length: 24
-Longest path duration: 97
----------------------------
-Longest path length: 22
-Longest path duration: 93
----------------------------
-Longest path length: 24
-Longest path duration: 97
----------------------------
-Longest path length: 23
-Longest path duration: 96
----------------------------
-Longest path length: 22
-Longest path duration: 89
----------------------------
-Longest path length: 24
-Longest path duration: 100
----------------------------
-Longest path length: 23
-Longest path duration: 86
----------------------------
-Longest path length: 24
-Longest path duration: 86
----------------------------
-Longest path length: 23
-Longest path duration: 90
----------------------------
-Longest path length: 24
-Longest path duration: 97
----------------------------
-Longest path length: 25
-Longest path duration: 94
----------------------------
-Longest path length: 23
-Longest path duration: 96
----------------------------
-Longest path length: 24
-Longest path duration: 96
----------------------------
-Longest path length: 23
-Longest path duration: 88
----------------------------
-Longest path length: 24
-Longest path duration: 92
----------------------------
-MEAN RESULTS: 23.21 length 92.55
+length 24, duration 88, time 0.4371, percentage visited 61.5385
+length 23, duration 92, time 0.3905, percentage visited 58.9744
+length 22, duration 98, time 0.3816, percentage visited 56.4103
+length 23, duration 87, time 0.4073, percentage visited 58.9744
+length 26, duration 97, time 0.4385, percentage visited 66.6667
+length 24, duration 94, time 0.4069, percentage visited 61.5385
+length 26, duration 100, time 0.4401, percentage visited 66.6667
+length 25, duration 98, time 0.4354, percentage visited 64.1026
+length 23, duration 90, time 0.4047, percentage visited 58.9744
+length 25, duration 96, time 0.4585, percentage visited 64.1026
+length 24, duration 98, time 0.4141, percentage visited 61.5385
+length 22, duration 88, time 0.3793, percentage visited 56.4103
+length 25, duration 93, time 0.6626, percentage visited 64.1026
+length 23, duration 85, time 0.5488, percentage visited 58.9744
+length 23, duration 99, time 0.4065, percentage visited 58.9744
+length 24, duration 90, time 0.4169, percentage visited 61.5385
+length 24, duration 94, time 0.4213, percentage visited 61.5385
+length 25, duration 97, time 0.4350, percentage visited 64.1026
+length 24, duration 93, time 0.4263, percentage visited 61.5385
+Mean data: 
+length:23.9474 
+duration:93.5263 
+time:0.4374 
+percentage: 61.4035
 
 Only crossover, no fix, tries 10000, population 50
-Longest path length: 23
-Longest path duration: 99
----------------------------
-Longest path length: 23
-Longest path duration: 86
----------------------------
-Longest path length: 25
-Longest path duration: 97
----------------------------
-Longest path length: 22
-Longest path duration: 85
----------------------------
-Longest path length: 22
-Longest path duration: 93
----------------------------
-Longest path length: 23
-Longest path duration: 100
----------------------------
-Longest path length: 23
-Longest path duration: 98
----------------------------
-Longest path length: 25
-Longest path duration: 97
----------------------------
-Longest path length: 24
-Longest path duration: 100
----------------------------
-Longest path length: 24
-Longest path duration: 99
----------------------------
-Longest path length: 24
-Longest path duration: 96
----------------------------
-Longest path length: 23
-Longest path duration: 92
----------------------------
-Longest path length: 21
-Longest path duration: 92
----------------------------
-Longest path length: 24
-Longest path duration: 100
----------------------------
-Longest path length: 26
-Longest path duration: 97
----------------------------
-Longest path length: 24
-Longest path duration: 91
----------------------------
-Longest path length: 24
-Longest path duration: 99
----------------------------
-Longest path length: 22
-Longest path duration: 87
----------------------------
-Longest path length: 24
-Longest path duration: 95
----------------------------
-Longest path length: 24
-Longest path duration: 93
----------------------------
-MEAN RESULTS: 23.5 length 94.8 duration
+length 22, duration 98, time 3.7293, percentage visited 56.4103
+length 25, duration 92, time 4.0491, percentage visited 64.1026
+length 23, duration 88, time 5.2788, percentage visited 58.9744
+length 25, duration 100, time 4.1309, percentage visited 64.1026
+length 23, duration 74, time 3.8013, percentage visited 58.9744
+length 25, duration 99, time 4.0961, percentage visited 64.1026
+length 24, duration 92, time 4.0005, percentage visited 61.5385
+length 26, duration 92, time 4.2553, percentage visited 66.6667
+length 24, duration 96, time 3.9853, percentage visited 61.5385
+length 22, duration 82, time 3.6971, percentage visited 56.4103
+length 23, duration 85, time 3.8301, percentage visited 58.9744
+length 23, duration 99, time 3.8160, percentage visited 58.9744
+length 22, duration 79, time 3.7028, percentage visited 56.4103
+length 22, duration 97, time 3.6957, percentage visited 56.4103
+length 23, duration 95, time 3.8594, percentage visited 58.9744
+length 27, duration 99, time 4.4636, percentage visited 69.2308
+length 26, duration 99, time 4.3739, percentage visited 66.6667
+length 24, duration 96, time 4.0205, percentage visited 61.5385
+length 23, duration 98, time 3.8656, percentage visited 58.9744
+Mean data: 
+length:23.7895 
+duration:92.6316 
+time:4.0343 
+percentage: 60.9987
 
+Only crossover, no fix, 100 tries, population 10
+length 22, duration 79, time 0.0090, percentage visited 56.4103
+length 24, duration 84, time 0.0094, percentage visited 61.5385
+length 22, duration 86, time 0.0092, percentage visited 56.4103
+length 21, duration 81, time 0.0092, percentage visited 53.8462
+length 21, duration 84, time 0.0097, percentage visited 53.8462
+length 23, duration 100, time 0.0103, percentage visited 58.9744
+length 24, duration 100, time 0.0111, percentage visited 61.5385
+length 24, duration 98, time 0.0112, percentage visited 61.5385
+length 20, duration 82, time 0.0095, percentage visited 51.2821
+length 23, duration 93, time 0.0107, percentage visited 58.9744
+length 22, duration 94, time 0.0100, percentage visited 56.4103
+length 17, duration 64, time 0.0084, percentage visited 43.5897
+length 23, duration 99, time 0.0116, percentage visited 58.9744
+length 20, duration 78, time 0.0107, percentage visited 51.2821
+length 23, duration 84, time 0.0130, percentage visited 58.9744
+length 20, duration 90, time 0.0104, percentage visited 51.2821
+length 25, duration 98, time 0.0119, percentage visited 64.1026
+length 23, duration 98, time 0.0129, percentage visited 58.9744
+length 21, duration 78, time 0.0115, percentage visited 53.8462
+Mean data: 
+length:22.0000 
+duration:87.8947 
+time:0.0105 
+percentage: 56.4103
 
+Only crossover, no fix, 100 tries, population 100
+length 27, duration 95, time 0.1892, percentage visited 69.2308
+length 24, duration 98, time 0.0924, percentage visited 61.5385
+length 23, duration 88, time 0.0917, percentage visited 58.9744
+length 23, duration 93, time 0.0830, percentage visited 58.9744
+length 26, duration 97, time 0.0931, percentage visited 66.6667
+length 24, duration 99, time 0.0900, percentage visited 61.5385
+length 23, duration 96, time 0.0857, percentage visited 58.9744
+length 25, duration 100, time 0.1132, percentage visited 64.1026
+length 25, duration 98, time 0.0982, percentage visited 64.1026
+length 23, duration 87, time 0.0906, percentage visited 58.9744
+length 24, duration 97, time 0.0982, percentage visited 61.5385
+length 23, duration 88, time 0.0974, percentage visited 58.9744
+length 23, duration 94, time 0.0997, percentage visited 58.9744
+length 25, duration 96, time 0.1056, percentage visited 64.1026
+length 25, duration 92, time 0.1178, percentage visited 64.1026
+length 25, duration 99, time 0.1081, percentage visited 64.1026
+length 25, duration 94, time 0.1142, percentage visited 64.1026
+length 24, duration 90, time 0.1070, percentage visited 61.5385
+length 25, duration 100, time 0.1202, percentage visited 64.1026
+Mean data: 
+length:24.3158 
+duration:94.7895 
+time:0.1050 
+percentage: 62.3482
+
+Only crossover, no fix, 100 tries, population 250
+length 26, duration 99, time 0.2500, percentage visited 66.6667
+length 25, duration 88, time 0.2253, percentage visited 64.1026
+length 26, duration 100, time 0.2294, percentage visited 66.6667
+length 24, duration 98, time 0.2668, percentage visited 61.5385
+length 27, duration 100, time 0.2441, percentage visited 69.2308
+length 25, duration 91, time 0.4002, percentage visited 64.1026
+length 26, duration 99, time 0.2463, percentage visited 66.6667
+length 25, duration 97, time 0.2436, percentage visited 64.1026
+length 24, duration 85, time 0.2373, percentage visited 61.5385
+length 26, duration 97, time 0.2560, percentage visited 66.6667
+length 26, duration 96, time 0.2577, percentage visited 66.6667
+length 26, duration 95, time 0.2709, percentage visited 66.6667
+length 25, duration 98, time 0.2594, percentage visited 64.1026
+length 26, duration 97, time 0.2909, percentage visited 66.6667
+length 27, duration 96, time 0.2822, percentage visited 69.2308
+length 25, duration 96, time 0.2734, percentage visited 64.1026
+length 25, duration 91, time 0.2738, percentage visited 64.1026
+length 25, duration 97, time 0.2886, percentage visited 64.1026
+length 24, duration 95, time 0.2781, percentage visited 61.5385
+Mean data: 
+length:25.4211 
+duration:95.5263 
+time:0.2671 
+percentage: 65.1822
+
+Only crossover, no fix, 100 tries, population 500
+length 25, duration 100, time 0.4714, percentage visited 64.1026
+length 25, duration 100, time 0.4382, percentage visited 64.1026
+length 28, duration 100, time 0.5245, percentage visited 71.7949
+length 25, duration 99, time 0.4452, percentage visited 64.1026
+length 25, duration 98, time 0.4539, percentage visited 64.1026
+length 26, duration 97, time 0.4736, percentage visited 66.6667
+length 25, duration 92, time 0.5216, percentage visited 64.1026
+length 28, duration 93, time 0.5625, percentage visited 71.7949
+length 25, duration 100, time 0.7010, percentage visited 64.1026
+length 25, duration 95, time 0.4856, percentage visited 64.1026
+length 26, duration 100, time 0.5107, percentage visited 66.6667
+length 25, duration 92, time 0.5129, percentage visited 64.1026
+length 25, duration 95, time 0.5129, percentage visited 64.1026
+length 26, duration 91, time 0.5295, percentage visited 66.6667
+length 27, duration 95, time 0.5525, percentage visited 69.2308
+length 26, duration 90, time 0.5941, percentage visited 66.6667
+length 26, duration 87, time 0.5760, percentage visited 66.6667
+length 27, duration 92, time 0.5727, percentage visited 69.2308
+length 27, duration 95, time 0.5996, percentage visited 69.2308
+Mean data: 
+length:25.8947 
+duration:95.3158 
+time:0.5283 
+percentage: 66.3968
+
+Only crossover, no fix, 100 tries, population 750
+length 27, duration 100, time 0.7162, percentage visited 69.2308
+length 27, duration 99, time 0.7135, percentage visited 69.2308
+length 27, duration 99, time 0.9596, percentage visited 69.2308
+length 26, duration 99, time 0.7107, percentage visited 66.6667
+length 30, duration 96, time 0.9924, percentage visited 76.9231
+length 26, duration 95, time 0.7345, percentage visited 66.6667
+length 26, duration 99, time 0.7492, percentage visited 66.6667
+length 27, duration 91, time 0.7807, percentage visited 69.2308
+length 27, duration 93, time 0.8001, percentage visited 69.2308
+length 29, duration 100, time 0.8996, percentage visited 74.3590
+length 27, duration 96, time 0.8182, percentage visited 69.2308
+length 26, duration 97, time 0.8097, percentage visited 66.6667
+length 26, duration 100, time 0.8731, percentage visited 66.6667
+length 26, duration 99, time 0.8500, percentage visited 66.6667
+length 26, duration 97, time 0.9394, percentage visited 66.6667
+length 29, duration 100, time 0.9539, percentage visited 74.3590
+length 26, duration 99, time 0.8756, percentage visited 66.6667
+length 26, duration 100, time 0.8926, percentage visited 66.6667
+length 27, duration 91, time 0.9238, percentage visited 69.2308
+Mean data: 
+length:26.8947 
+duration:97.3684 
+time:0.8417 
+percentage: 68.9609
+
+Only crossover, no fix, 100 tries, population 1000
+length 29, duration 94, time 0.9905, percentage visited 74.3590
+length 26, duration 99, time 0.8895, percentage visited 66.6667
+length 28, duration 99, time 0.9826, percentage visited 71.7949
+length 29, duration 94, time 1.0690, percentage visited 74.3590
+length 28, duration 92, time 1.6303, percentage visited 71.7949
+length 28, duration 100, time 1.0485, percentage visited 71.7949
+length 26, duration 96, time 0.9846, percentage visited 66.6667
+length 28, duration 96, time 1.1496, percentage visited 71.7949
+length 27, duration 99, time 1.0836, percentage visited 69.2308
+length 28, duration 96, time 1.0821, percentage visited 71.7949
+length 27, duration 98, time 1.0716, percentage visited 69.2308
+length 26, duration 97, time 1.0332, percentage visited 66.6667
+length 26, duration 92, time 1.1522, percentage visited 66.6667
+length 27, duration 100, time 1.1436, percentage visited 69.2308
+length 27, duration 99, time 1.1271, percentage visited 69.2308
+length 27, duration 92, time 1.2165, percentage visited 69.2308
+length 26, duration 95, time 1.2828, percentage visited 66.6667
+length 25, duration 98, time 1.1169, percentage visited 64.1026
+length 26, duration 92, time 1.1535, percentage visited 66.6667
+Mean data: 
+length:27.0526 
+duration:96.2105 
+time:1.1162 
+percentage: 69.3657
+
+Only crossover, no fix, 150 tries, population 750
+length 26, duration 94, time 1.0653, percentage visited 66.6667
+length 26, duration 98, time 1.0638, percentage visited 66.6667
+length 27, duration 99, time 1.1194, percentage visited 69.2308
+length 28, duration 98, time 1.1554, percentage visited 71.7949
+length 29, duration 100, time 1.2772, percentage visited 74.3590
+length 27, duration 97, time 1.1022, percentage visited 69.2308
+length 27, duration 99, time 1.1156, percentage visited 69.2308
+length 26, duration 99, time 1.0687, percentage visited 66.6667
+length 25, duration 91, time 1.0574, percentage visited 64.1026
+length 25, duration 90, time 1.0648, percentage visited 64.1026
+length 26, duration 100, time 1.1520, percentage visited 66.6667
+length 26, duration 92, time 1.1782, percentage visited 66.6667
+length 27, duration 98, time 1.1779, percentage visited 69.2308
+length 28, duration 99, time 1.2096, percentage visited 71.7949
+length 27, duration 89, time 1.1987, percentage visited 69.2308
+length 26, duration 96, time 1.1560, percentage visited 66.6667
+length 27, duration 97, time 2.2058, percentage visited 69.2308
+length 27, duration 96, time 1.2795, percentage visited 69.2308
+length 26, duration 97, time 1.2472, percentage visited 66.6667
+Mean data: 
+length:26.6316 
+duration:96.2632 
+time:1.2050 
+percentage: 68.2861
+
+100 tries, population 750, 25% mutation, no fix
+length 26, duration 97, time 0.6655, percentage visited 66.6667
+length 28, duration 98, time 1.0849, percentage visited 71.7949
+length 29, duration 99, time 0.7727, percentage visited 74.3590
+length 26, duration 97, time 0.8735, percentage visited 66.6667
+length 28, duration 100, time 0.8504, percentage visited 71.7949
+length 30, duration 97, time 1.6853, percentage visited 76.9231
+length 27, duration 95, time 0.8933, percentage visited 69.2308
+length 25, duration 99, time 0.8894, percentage visited 64.1026
+length 29, duration 98, time 1.1424, percentage visited 74.3590
+length 27, duration 99, time 1.0119, percentage visited 69.2308
+length 26, duration 96, time 1.0313, percentage visited 66.6667
+length 27, duration 99, time 1.0992, percentage visited 69.2308
+length 27, duration 100, time 1.8970, percentage visited 69.2308
+length 26, duration 98, time 1.1662, percentage visited 66.6667
+length 27, duration 95, time 2.1917, percentage visited 69.2308
+length 28, duration 100, time 1.3084, percentage visited 71.7949
+length 26, duration 99, time 1.2821, percentage visited 66.6667
+length 26, duration 92, time 1.5375, percentage visited 66.6667
+length 26, duration 97, time 1.3533, percentage visited 66.6667
+Mean data: 
+length:27.0526 
+duration:97.6316 
+time:1.1966 
+percentage: 69.3657
+
+100 tries, population 750, 50% mutation, no fix
+length 27, duration 97, time 0.6484, percentage visited 69.2308
+length 26, duration 94, time 0.7817, percentage visited 66.6667
+length 27, duration 96, time 1.2198, percentage visited 69.2308
+length 28, duration 100, time 1.0192, percentage visited 71.7949
+length 27, duration 100, time 1.0214, percentage visited 69.2308
+length 28, duration 97, time 1.7243, percentage visited 71.7949
+length 26, duration 99, time 1.0229, percentage visited 66.6667
+length 26, duration 90, time 1.0494, percentage visited 66.6667
+length 26, duration 98, time 1.1269, percentage visited 66.6667
+length 25, duration 97, time 1.5653, percentage visited 64.1026
+length 26, duration 89, time 1.2987, percentage visited 66.6667
+length 28, duration 99, time 1.4285, percentage visited 71.7949
+length 27, duration 88, time 1.4389, percentage visited 69.2308
+length 27, duration 100, time 1.3715, percentage visited 69.2308
+length 26, duration 99, time 1.5552, percentage visited 66.6667
+length 27, duration 98, time 2.0552, percentage visited 69.2308
+length 27, duration 97, time 1.6180, percentage visited 69.2308
+length 25, duration 94, time 1.6991, percentage visited 64.1026
+length 28, duration 96, time 3.2509, percentage visited 71.7949
+Mean data: 
+length:26.6842 
+duration:96.2105 
+time:1.4156 
+percentage: 68.4211
+
+150 tries, population 750, 50% mutation, no fix
+length 27, duration 97, time 1.7087, percentage visited 69.2308
+length 27, duration 96, time 1.0767, percentage visited 69.2308
+length 28, duration 98, time 1.7130, percentage visited 71.7949
+length 26, duration 100, time 1.1213, percentage visited 66.6667
+length 28, duration 99, time 1.8793, percentage visited 71.7949
+length 27, duration 97, time 1.4052, percentage visited 69.2308
+length 26, duration 99, time 1.4030, percentage visited 66.6667
+length 29, duration 100, time 2.7470, percentage visited 74.3590
+length 29, duration 98, time 2.4171, percentage visited 74.3590
+length 27, duration 96, time 2.0034, percentage visited 69.2308
+length 26, duration 97, time 1.7846, percentage visited 66.6667
+length 26, duration 93, time 1.8059, percentage visited 66.6667
+length 28, duration 97, time 2.5610, percentage visited 71.7949
+length 28, duration 100, time 2.3664, percentage visited 71.7949
+length 27, duration 98, time 2.1249, percentage visited 69.2308
+length 27, duration 100, time 2.6064, percentage visited 69.2308
+length 28, duration 98, time 2.6532, percentage visited 71.7949
+length 27, duration 94, time 2.4887, percentage visited 69.2308
+length 28, duration 95, time 3.1189, percentage visited 71.7949
+Mean data: 
+length:27.3158 
+duration:97.4737 
+time:2.0518 
+percentage: 70.0405
+
+100 tries, population 750, 75% mutation, no fix
+length 28, duration 97, time 0.7739, percentage visited 71.7949
+length 25, duration 99, time 0.6280, percentage visited 64.1026
+length 29, duration 95, time 1.8900, percentage visited 74.3590
+length 27, duration 100, time 0.8565, percentage visited 69.2308
+length 28, duration 100, time 0.9702, percentage visited 71.7949
+length 25, duration 98, time 0.9566, percentage visited 64.1026
+length 26, duration 99, time 1.1063, percentage visited 66.6667
+length 29, duration 99, time 1.6854, percentage visited 74.3590
+length 27, duration 95, time 1.3287, percentage visited 69.2308
+length 28, duration 97, time 2.1409, percentage visited 71.7949
+length 26, duration 96, time 1.7714, percentage visited 66.6667
+length 28, duration 95, time 1.8248, percentage visited 71.7949
+length 27, duration 99, time 2.4862, percentage visited 69.2308
+length 26, duration 98, time 2.0127, percentage visited 66.6667
+length 28, duration 98, time 1.9307, percentage visited 71.7949
+length 28, duration 97, time 2.0580, percentage visited 71.7949
+length 28, duration 100, time 2.1897, percentage visited 71.7949
+length 26, duration 98, time 2.6186, percentage visited 66.6667
+length 25, duration 99, time 2.0027, percentage visited 64.1026
+Mean data: 
+length:27.0526 
+duration:97.8421 
+time:1.6438 
+percentage: 69.3657
+
+100 tries, population 750, 100% mutation, no fix
+length 26, duration 98, time 0.5047, percentage visited 66.6667
+length 27, duration 96, time 0.5632, percentage visited 69.2308
+length 25, duration 98, time 0.6466, percentage visited 64.1026
+length 26, duration 96, time 0.7595, percentage visited 66.6667
+length 26, duration 98, time 0.9273, percentage visited 66.6667
+length 27, duration 99, time 0.9786, percentage visited 69.2308
+length 28, duration 95, time 1.0555, percentage visited 71.7949
+length 26, duration 100, time 1.0733, percentage visited 66.6667
+length 27, duration 92, time 1.2279, percentage visited 69.2308
+length 26, duration 99, time 1.3328, percentage visited 66.6667
+length 27, duration 94, time 1.4487, percentage visited 69.2308
+length 25, duration 100, time 1.4514, percentage visited 64.1026
+length 26, duration 94, time 1.6112, percentage visited 66.6667
+length 26, duration 95, time 1.6334, percentage visited 66.6667
+length 27, duration 100, time 1.9274, percentage visited 69.2308
+length 26, duration 97, time 1.8385, percentage visited 66.6667
+length 25, duration 97, time 2.0690, percentage visited 64.1026
+length 25, duration 97, time 2.0749, percentage visited 64.1026
+length 27, duration 98, time 2.2678, percentage visited 69.2308
+Mean data: 
+length:26.2105 
+duration:97.0000 
+time:1.3364 
+percentage: 67.2065

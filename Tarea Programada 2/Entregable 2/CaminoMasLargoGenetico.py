@@ -1,12 +1,8 @@
 import random
 import time
-############
 import matplotlib.pyplot as plt
 import networkx as nx
-import statistics
-############
 from collections import defaultdict
-
 
 small_graph = [
     ("P", "L", 6), ("N", "T", 3), ("I", "P", 7), ("E", "I", 8), ("A", "P", 3),
@@ -63,7 +59,7 @@ class Population(Graph):
     def __init__(self):
         super().__init__()
 
-    # max_retries deberia conseguir mejores padres
+    # generar padres al azar para empezar algoritmo
     def random_path(self, start, end, max_retries=10):
         for _ in range(max_retries):
             path = [start]
@@ -96,7 +92,7 @@ class Population(Graph):
 
     # crea desde 1 hasta n/2-1 nodos mutados
     def mutate(self, path):
-        if len(path) < 3:
+        if len(path) < 4:
             return path
         
         num_mutations = random.randint(1, (len(path) // 2) - 1)
@@ -113,20 +109,6 @@ class Population(Graph):
                 if (path[index - 1], new_node) in self.weights:
                     new_path[index] = new_node
         return new_path
-
-    # reparador de caminos (generar mejores crossovers)
-    # def repair_path(self, path):
-    #     new_path = path
-    #     # Intentar ajustar el camino para que sea calido
-    #     for i in range(len(new_path) - 2): # evita al ultimo nodo
-    #         edge = (new_path[i], new_path[i + 1])
-    #         if edge not in self.weights:
-    #             # Reconectar nodos que no esten conectados, o reconstruir camino
-    #             possible_nodes = [node for node in self.edges[new_path[i]] if node not in new_path]
-    #             if possible_nodes:
-    #                 new_node = random.choice(possible_nodes)
-    #                 new_path[i + 1] = new_node
-    #     return new_path
 
     # cruza dos caminos en dos puntos diferentes y, si no funcionan, los trata de reconstruir
     def crossover(self, path1, path2):
@@ -145,32 +127,25 @@ class Population(Graph):
         # usa la fitness function para comprobar validez, es mas eficiente que usar otra func
         if self.fitness(new_path, time_limit) != 0:
             return new_path
-        # else:
-        #     repaired_path = self.repair_path(new_path)
-        #     if self.fitness(repaired_path, time_limit) != 0:
-        #         return repaired_path
-
         return path1
 
     # Jugar con generaciones y poblacion
-    def run_graph(self, start, end, time_limit, tries=75, population_size=750):
+    def run_graph(self, start, end, time_limit, tries=100, population_size=750):
         population = [self.random_path(start, end) for _ in range(population_size)]
         population = [path for path in population if path is not None] # elimina los caminos vacios
 
         longest_path = None
         longest_length = 0
         longest_duration = 0
-        counter = tries # contador de 100 iteraciones para dar chance a encontrar una nueva mejor solucion
+        counter = tries
 
-        #for generation in range(generations):
         while counter > 0:
             population = sorted(population, key=lambda path: self.fitness(path, time_limit), reverse=True)
             # toma la mitad de la poblacion con mayor fitness
             new_population = population[:population_size // 2]
             while len(new_population) < population_size:
                 # pueden devolver caminos no funcionales, el padre o un camino funcional
-                # mutacion funciona mejor que crossover
-                if random.random() < 0.5: # probabilidad de crossover
+                if random.random() < 0.75: # probabilidad de crossover
                     parents = random.sample(new_population, 2)
                     child = self.crossover(parents[0], parents[1])
                 else:
@@ -210,7 +185,7 @@ def plot_graph(g, path=None):
     
     pos = nx.spring_layout(G, seed=42)
     
-    # Dibujae
+    # Dibujar
     plt.figure(figsize=(10, 8))
     nx.draw(G, pos, with_labels=True, node_size=500, node_color='lightblue', font_size=10, font_weight='bold')
     
@@ -228,64 +203,48 @@ g = Population()
 graph_size = input("Select graph size (small/medium/large): ").lower()
 do_show_plot = input("Do you want to see the graph? [Y/n]: ").lower()
 
-lengths = []
-durations = []
-times = []
+if graph_size == "small":
+    edges = small_graph
+    start_node = "A"
+    end_node = "K"
+    time_limit = 100
+elif graph_size == "medium":
+    edges = medium_graph
+    start_node = "O"
+    end_node = "P"
+    time_limit = 100
+elif graph_size == "large":
+    edges = large_graph
+    start_node = "G"
+    end_node = "D1"
+    time_limit = 100
+else:
+    print("Invalid selection! Defaulting to small graph.")
+    edges = small_graph
+    start_node = "A"
+    end_node = "K"
+    time_limit = 100
 
-for _ in range(1, 2):
-    if graph_size == "small":
-        edges = small_graph
-        start_node = "A"
-        end_node = "K"
-        time_limit = 100
-    elif graph_size == "medium":
-        edges = medium_graph
-        start_node = "O"
-        end_node = "P"
-        time_limit = 100
-    elif graph_size == "large":
-        edges = large_graph
-        start_node = "G"
-        end_node = "D1"
-        time_limit = 100
-    else:
-        print("Invalid selection! Defaulting to small graph.")
-        edges = small_graph
-        start_node = "A"
-        end_node = "K"
-        time_limit = 100
+nodes = set()
+for u, v, weight in edges:
+    g.add_edge(u, v, weight)
+    nodes.add(u)
+    nodes.add(v)
+    start_time = time.time()
 
-    nodes = set()
-    for u, v, weight in edges:
-        g.add_edge(u, v, weight)
-        nodes.add(u)
-        nodes.add(v)
-        start_time = time.time()
+longest_path, longest_length, longest_duration = g.run_graph(start_node, end_node, time_limit)
 
-    longest_path, longest_length, longest_duration = g.run_graph(start_node, end_node, time_limit)
+end_time = time.time()
 
-    end_time = time.time()
+elapsed_time = end_time - start_time
 
-    elapsed_time = end_time - start_time
+nodes_visited = len(set(longest_path)) / len(nodes) *100   
 
-    print(f"Longest path length: {longest_length}")
-    print(f"Longest path duration: {longest_duration}")
-    # print(f"length {longest_length}, duration {longest_duration}, time {elapsed_time}")
-    # print("---------------------------")
-    print(f"Longest path: {longest_path}")
-    print(f"Execution time: {elapsed_time:.6f} seconds")
-    nodes_visited = len(set(longest_path)) / len(nodes) *100
-    print(f"Percentage of nodes visited: {nodes_visited:.2f}%")
+print(f"Longest path length: {longest_length}")
+print(f"Longest path duration: {longest_duration}")
+print(f"Longest path: {longest_path}")
+print(f"Execution time: {elapsed_time:.6f} seconds")
+print(f"Percentage of nodes visited: {nodes_visited:.2f}%")
 
-    if do_show_plot == "y":
-        plot_graph(g, longest_path)
-
-    lengths.append(longest_length)
-    durations.append(longest_duration)
-    times.append(elapsed_time)
-
-average_length = sum(lengths) / len(lengths) if lengths else 0
-average_duration = sum(durations) / len(durations) if durations else 0
-average_time = sum(times) / len(times) if times else 0
-
-print(f"Mean data: length:{average_length} duration:{average_duration} time:{average_time}")
+if do_show_plot == "y":
+    plot_graph(g, longest_path)

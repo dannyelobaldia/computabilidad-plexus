@@ -102,7 +102,7 @@ def plot_graph(g, path=None):
     
     pos = nx.spring_layout(G, seed=42)
     
-    # Dibujae
+    # Dibujar
     plt.figure(figsize=(10, 8))
     nx.draw(G, pos, with_labels=True, node_size=500, node_color='lightblue', font_size=10, font_weight='bold')
     
@@ -118,6 +118,7 @@ def plot_graph(g, path=None):
 g = Graph()
 
 graph_size = input("Select graph size (small/medium/large): ").lower()
+do_show_plot = input("Do you want to see the graph? [Y/n]: ").lower()
 
 if graph_size == "small":
     edges = small_graph
@@ -155,11 +156,13 @@ end_time = time.time()
 
 elapsed_time = end_time - start_time
 
+nodes_visited = (len(set(longest_path)) / len(nodes)) * 100
+
 print(f"Longest path length: {longest_length}")
 print(f"Longest path duration: {longest_duration}")
 print(f"Longest path: {longest_path}")
 print(f"Execution time: {elapsed_time:.6f} seconds")
-nodes_visited = (len(set(longest_path)) / len(nodes)) * 100
 print(f"Percentage of nodes visited: {nodes_visited:.2f}%")
 
-plot_graph(g, longest_path)
+if do_show_plot == "y":
+    plot_graph(g, longest_path)

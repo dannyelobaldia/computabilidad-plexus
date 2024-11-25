@@ -74,7 +74,7 @@ class Graph:
 
         for path in all_paths:
             current_time = 0
-            current_length = len(path) - 1
+            current_length = len(path)
             for i in range(len(path) - 1):
                 edge = (path[i], path[i + 1])
                 current_time += self.weights[edge]
